@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f6b3a">
+<title>FCF-ATP Trees</title><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48cGF0aCBkPSJNMzIgMkMxOC41MDAgMiA5IDExLjUwMCA5IDIzLjUwMGMwIDE0LjUwMCAxNiAyNC41MDAgMjMgMzIgNy03LjUwMCAyMy0xNy41MDAgMjMtMzJDNTUgMTEuNTAwIDQ1LjUwMCAyIDMyIDJ6IiBmaWxsPSIjMWY1YTM1Ii8+PGNpcmNsZSBjeD0iMzIiIGN5PSIxNS41MDAiIHI9IjguNTAwIiBmaWxsPSIjOWJkYzlmIi8+PGNpcmNsZSBjeD0iMjMiIGN5PSIyMyIgcj0iNy41MDAiIGZpbGw9IiM1ZmIzNmUiLz48Y2lyY2xlIGN4PSI0MSIgY3k9IjIzIiByPSI3LjUwMCIgZmlsbD0iIzVmYjM2ZSIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMjQiIHI9IjciIGZpbGw9IiM3ZmNmOGEiLz48cGF0aCBkPSJNMzAuMjAwIDI4aDMuNjAwbC44IDE0aC01LjIwMHoiIGZpbGw9IiNmMmIxM2MiLz48cGF0aCBkPSJNMzIgNDFsLTcgN00zMiA0MWw3IDdNMzIgNDF2MTAiIHN0cm9rZT0iI2YyYjEzYyIgc3Ryb2tlLXdpZHRoPSIyLjIwMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+PGNpcmNsZSBjeD0iMzIiIGN5PSI1OC41MDAiIHI9IjIuODAwIiBmaWxsPSIjZjJiMTNjIi8+PC9zdmc+">
+<style>
+:root{--bg:#f4f6f1;--card:#fff;--ink:#1c2a1f;--mut:#667366;--line:#dfe5da;--pri:#2f6b3a;--pri2:#e6f1e4;--acc:#c8791a;--bad:#b3392b;--ok:#2f6b3a;--shadow:0 1px 2px rgba(20,40,20,.06),0 4px 14px rgba(20,40,20,.05)}
+@media(prefers-color-scheme:dark){:root{--bg:#121813;--card:#1b231c;--ink:#e6ede4;--mut:#93a193;--line:#2c382d;--pri:#6cc17a;--pri2:#223524;--acc:#e0a050;--bad:#e8786a;--ok:#6cc17a;--shadow:none}}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}h2{font-size:18px}h3{font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+.hide{display:none!important}
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:16px}
+.login .box{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:var(--shadow)}
+.logo{width:64px;height:64px;margin-bottom:14px}
+.sub{color:var(--mut);font-size:13px;margin:4px 0 18px}
+/* layout */
+header.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px}
+header.top .brand{font-weight:700;display:flex;align-items:center;gap:8px}
+header.top .brand i{width:34px;height:34px;display:block}
+.sp{flex:1}
+.who{font-size:13px;color:var(--mut);text-align:right}
+nav.tabs{display:flex;gap:4px;padding:8px 16px;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs button{border:0;background:none;padding:8px 14px;border-radius:999px;color:var(--mut);cursor:pointer;white-space:nowrap;font-weight:550}
+nav.tabs button.on{background:var(--pri2);color:var(--pri)}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);margin-bottom:16px}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:0 0 4px;text-transform:uppercase;letter-spacing:.04em}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-height:42px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:-1px}
+select:disabled{opacity:.5}
+.btn{border:0;background:var(--pri);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;cursor:pointer;min-height:42px}
+.btn.sec{background:var(--pri2);color:var(--pri)}.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:6px 12px;min-height:32px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.err{color:var(--bad);font-size:13px;margin-top:10px;min-height:18px}
+.kpi{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.kpi b{display:block;font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600;font-variant-numeric:tabular-nums}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.chip.done{border-color:var(--ok)}.chip.done::after{content:" \2713";color:var(--ok)}.chip.on.done::after{color:#fff}
+.landbox{background:var(--pri2);border:1px dashed var(--pri);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.landbox .id{font-size:28px;font-weight:750;color:var(--pri);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--pri2);color:var(--pri)}
+.pill.warn{background:#fbeed8;color:#8a5200}@media(prefers-color-scheme:dark){.pill.warn{background:#3a2d17;color:#e0a050}}
+.pill.bad{background:#f8dcd8;color:#a3281b}@media(prefers-color-scheme:dark){.pill.bad{background:#40201c;color:#e8786a}}
+.mapbox{height:520px;border-radius:12px;border:1px solid var(--line);z-index:0}.minimap{height:200px;border-radius:10px;margin-top:10px;border:1px solid var(--line);z-index:0}
+.lg{display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12.5px}.lg i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.muted{color:var(--mut)}.small{font-size:12.5px}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:var(--pri)}
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:560px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--card);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);cursor:pointer;user-select:none;z-index:1}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--pri2)}
+td.wrap{white-space:normal;min-width:180px;max-width:360px}
+.heat{text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+.cols{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.hb{display:grid;grid-template-columns:130px 1fr 44px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.hb .bar{height:12px}
+.vchart{display:flex;align-items:flex-end;gap:6px;height:140px;padding-top:8px}
+.vchart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--mut)}
+.vchart div i{display:block;width:100%;max-width:34px;background:var(--pri);border-radius:5px 5px 0 0;min-height:2px}
+.vchart div b{color:var(--ink);font-size:12px}
+.modal{position:fixed;inset:0;background:rgba(10,20,10,.5);display:grid;place-items:center;padding:16px;z-index:50}
+.modal .in{background:var(--card);border-radius:14px;max-width:900px;width:100%;max-height:88vh;overflow:auto;padding:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;z-index:99;font-weight:600}
+.sticky-save{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:14px 0 4px}
+@media(max-width:600px){main{padding:10px}.card{padding:12px}.hb{grid-template-columns:90px 1fr 38px}}
+
+/* ===== Mobile / touch ===== */
+:root{--navh:60px}
+html{-webkit-text-size-adjust:100%}
+button,select,.chip,nav.tabs button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#landCard{scroll-margin-top:64px}
+@media(max-width:700px){
+ body{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+ header.top{padding:8px 12px;gap:8px;position:static}
+ header.top .brand{font-size:15px;white-space:nowrap}
+ header.top .brand i{width:30px;height:30px}
+ .who{font-size:0;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .who b{font-size:13px}
+ header.top .btn{padding:6px 14px;min-height:44px;white-space:nowrap}
+ nav.tabs{position:sticky;top:0;z-index:30;border-top:0;border-bottom:1px solid var(--line);padding:6px 8px;gap:2px;scrollbar-width:none;box-shadow:0 4px 12px rgba(0,0,0,.06);-webkit-overflow-scrolling:touch}
+ nav.tabs::-webkit-scrollbar{display:none}
+ nav.tabs button{flex:0 0 auto;padding:10px 14px;font-size:13.5px;min-height:44px}
+ main{padding:10px 10px 24px}
+ .card{padding:12px;border-radius:12px}
+ h2{font-size:17px}
+ input,select,textarea{font-size:16px;min-height:46px}
+ .btn{min-height:46px}.btn.sm{min-height:40px;padding:8px 14px}
+ .chip{padding:10px 16px;min-height:42px}
+ .kpi{padding:12px}.kpi b{font-size:22px}
+ .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .g2{grid-template-columns:minmax(0,1fr)}
+ .cols{grid-template-columns:minmax(0,1fr)}
+ .hb{grid-template-columns:minmax(0,1fr) auto!important;row-gap:4px;margin:9px 0}
+ .hb>.bar{grid-column:1/-1;order:3}
+ .mapbox{height:58vh;min-height:320px}.minimap{height:230px}
+ .tbl-wrap{max-height:72vh;-webkit-overflow-scrolling:touch}
+ th,td{padding:9px 8px;font-size:13px}
+ .landbox{padding:12px;gap:10px}.landbox .id{font-size:32px}
+ .sticky-save{bottom:env(safe-area-inset-bottom);padding-top:10px}
+ .toast{bottom:calc(16px + env(safe-area-inset-bottom));max-width:90vw;text-align:center}
+ .modal{padding:0;align-items:stretch}.modal .in{border-radius:0;max-height:100vh;height:100%;max-width:none;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+ .vchart{height:120px}.vchart div{font-size:10px}
+ .login .box{padding:22px}
+}
+@media(pointer:coarse){input,select,textarea{font-size:16px;min-height:44px}.btn{min-height:44px}.btn.sm{min-height:40px}nav.tabs button{min-height:44px}.chip{min-height:42px}header.top .btn{min-height:44px}}
+</style></head>
+<body>
+<div id="app"><div style="padding:30px;font:16px Arial,sans-serif;color:#667366">Loading FCF-ATP Trees...</div></div>
+<script src="config.js"></script>
+<script>
+window.__alive=false;
+function __bar(m){var b=document.getElementById('errbar0');if(b)return;b=document.createElement('div');b.id='errbar0';b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:9999;background:#b3392b;color:#fff;padding:12px 14px;font:14px Arial,sans-serif;white-space:pre-wrap';b.textContent=m;document.body.appendChild(b)}
+window.addEventListener('error',function(e){__bar('Page error: '+(e.message||'script error')+(e.lineno?' (line '+e.lineno+')':''))},true);
+window.addEventListener('unhandledrejection',function(e){__bar('Page error: '+(e.reason&&e.reason.message||String(e.reason)))});
+if(!window.FCF_API||window.FCF_API.indexOf('https://')!==0||window.FCF_API.indexOf('PASTE')>=0){document.getElementById('app').innerHTML='<div style="padding:30px;font:16px Arial,sans-serif;color:#b3392b;max-width:560px">Not set up yet.<br><br>Open <b>config.js</b> and put your Apps Script web app link (the one ending in /exec) between the quotes, then upload config.js again.</div>'}
+</script>
+<script id="appsrc" type="text/plain">
+window.__MASTER__=null;
+window.__PLOTS__=null;
+/* ================= API layer (Apps Script or local demo) ================= */
+const API_URL = (typeof window!=='undefined' && window.FCF_API && /^https:\/\//.test(window.FCF_API)) ? window.FCF_API : '';
+const HOSTED = !!API_URL;
+const DEMO = !HOSTED && !(typeof google!=='undefined' && google.script && google.script.run);
+let TOKEN=null,RESP=null;
+const RTK='fcf_rt_v1';
+let RTM='',HT='';
+const LSOK=(()=>{try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return true}catch(e){return false}})();
+function hashPut(){if(DEMO||HOSTED)return;try{const h=RTM?'r='+RTM+(HT?'&t='+HT:''):'';google.script.history.replace(null,null,h)}catch(e){try{google.script.history.setUrlHash(RTM?'r='+RTM+(HT?'&t='+HT:''):'')}catch(x){}}}
+function hashLoad(){return new Promise(res=>{if(DEMO||HOSTED)return res();let done=false;const fin=()=>{if(!done){done=true;res()}};setTimeout(fin,1500);try{google.script.url.getLocation(l=>{try{const m=String((l&&l.hash)||'').replace(/^#/,'').split('&').reduce((o,x)=>{const i=x.indexOf('=');if(i>0)o[x.slice(0,i)]=x.slice(i+1);return o},{});if(m.r&&/^[A-Za-z0-9]+$/.test(m.r)&&!RTM)RTM=m.r;if(m.t&&/^[a-z]+$/.test(m.t))HT=m.t}catch(e){}fin()})}catch(e){fin()}})}
+function rtGet(){if(RTM)return RTM;try{return localStorage.getItem(RTK)||''}catch(e){return ''}}
+function rtSet(v){RTM=v||'';try{v?localStorage.setItem(RTK,v):localStorage.removeItem(RTK)}catch(e){}if(!v)HT='';hashPut()}
+async function autoResume(){const rt=rtGet();if(!rt||DEMO)return false;try{const r=await api('resume',rt);TOKEN=r.token;S.user=r.user;sessSave({});return true}catch(e){if(/sign in again/i.test(e.message))rtSet('');return false}}
+const SESSK='fcf_session_v1';
+function sessSave(extra){try{localStorage.setItem(SESSK,JSON.stringify(Object.assign({t:TOKEN,u:S.user,d:!!DEMO},JSON.parse(localStorage.getItem(SESSK)||'{}'),extra||{},{t:TOKEN,u:S.user,d:!!DEMO})))}catch(e){}}
+function sessClear(){try{localStorage.removeItem(SESSK)}catch(e){}}
+function sessLoad(){try{const o=JSON.parse(localStorage.getItem(SESSK)||'null');return o&&o.t&&o.u&&o.d===!!DEMO?o:null}catch(e){return null}}
+function api(fn,...a){
+  return new Promise((ok,no)=>{
+    const args = fn==='login'||fn==='resume'?a:[TOKEN,...a];
+    const fail=e=>{const m=(e&&e.message||String(e)).replace(/^Error:\s*/,'');if(fn!=='login'&&fn!=='resume'&&/SESSION_EXPIRED/.test(m)){TOKEN=null;S.user=null;(RESP||(RESP=autoResume().then(r=>{RESP=null;return r}))).then(r=>r?boot():(sessClear(),showLogin('Your session expired. Please sign in again.')));return}no(new Error(m))};
+    if(HOSTED){ fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})}).then(r=>r.json()).then(j=>j&&j.ok?ok(j.data):fail(new Error((j&&j.error)||'Server error'))).catch(e=>fail(new Error(/Failed to fetch|NetworkError|Load failed/i.test(e.message||'')?'No internet connection or the server could not be reached.':e.message))); }
+    else if(!DEMO){ google.script.run.withSuccessHandler(ok).withFailureHandler(fail) [fn](...args); }
+    else setTimeout(()=>{try{ok(demo[fn](...args))}catch(e){no(e)}},30);
+  });
+}
+/* ---- demo backend (preview only; real data lives in Google Sheet) ---- */
+const mem={}; const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):(mem[k]??d)}catch(e){return mem[k]??d}},set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const todayStr=()=>new Date().toLocaleDateString('en-CA');
+const demo={
+  users(){return store.get('u',[{username:'admin',name:'Administrator',role:'admin',password:'admin123',taluks:[],active:true},
+    {username:'raju',name:'Raju',role:'user',password:'raju123',taluks:['Anantapur (Raju)','Bukkarayasamudram (Raju)','Kuderu (Raju)'],active:true},
+    {username:'anji',name:'Anji',role:'user',password:'anji123',taluks:['Battalapalli (Anji)','Mudigubba (Anji)','Rapthadu (Anji)'],active:true}])},
+  login(u,p){const x=this.users().find(y=>y.username===String(u).trim().toLowerCase()&&y.password===p&&y.active);if(!x)throw new Error('Invalid username or password');TOKEN=x.username;const{password,...pub}=x;return{token:x.username,user:pub}},
+  logout(){return true},
+  me(){return this.users().find(y=>y.username===TOKEN)},
+  getMaster(t){const m=this.me();return window.__MASTER__.filter(r=>m.role==='admin'||!m.taluks.length||m.taluks.includes(r[0]))},
+  getVisits(t,f,to){const m=this.me();return store.get('v',[]).filter(r=>(m.role==='admin'||r[3]===m.username)&&(!f||r[2]>=f)&&(!to||r[2]<=to))},
+  saveVisit(t,p){const m=this.me(),v=store.get('v',[]),d=todayStr(),rows=window.__MASTER__.filter(r=>String(r[6])===String(p.landId));
+    if(!rows.length)throw new Error('Land ID not found');
+    const keep=v.filter(r=>!(r[3]===m.username&&r[2]===d&&String(r[11])===String(p.landId)));
+    rows.forEach((r,i)=>{const e=p.entries[i]||{};const sv=e.survived===''||e.survived==null?'':Number(e.survived);if(sv!==''&&(sv<0||sv>r[8]))throw new Error('Survived cannot exceed saplings ('+r[8]+')');
+      keep.push([Math.random().toString(36).slice(2,10),d+' '+new Date().toTimeString().slice(0,8),d,m.username,m.name,r[0],r[1],r[2],r[3],r[4],r[5],r[6],r[7],r[8],sv,p.lat||'',p.lng||'',p.remarks||'',p.acc||'',e.height===''||e.height==null?'':Number(e.height),e.girth===''||e.girth==null?'':Number(e.girth),e.reason||''])});
+    store.set('v',keep);return{ok:true}},
+  getPlots(){return window.__PLOTS__||[]},
+  listUsers(){return this.users().map(({password,...x})=>x)},
+  saveUser(t,u){const us=this.users();u.username=u.username.trim().toLowerCase();if(!/^[a-z0-9._-]{3,}$/.test(u.username))throw new Error('Username: 3+ chars, letters/numbers . _ -');
+    const i=us.findIndex(x=>x.username===u.username);if(i<0){if(!u.password||u.password.length<6)throw new Error('Password must be at least 6 characters');us.push(u)}else us[i]={...us[i],...u,password:u.password||us[i].password};store.set('u',us);return this.listUsers()},
+  changePassword(t,o,n){const us=this.users(),x=us.find(y=>y.username===TOKEN);if(x.password!==o)throw new Error('Current password is wrong');if(n.length<6)throw new Error('Password must be at least 6 characters');x.password=n;store.set('u',us);return true},
+  seed(){ // sample visits so admin reports can be previewed
+    const M=window.__MASTER__,us=this.users().filter(u=>u.role==='user'),out=[];let s=7;const rnd=()=>(s=(s*9301+49297)%233280)/233280;
+    const lands={};M.forEach(r=>{(lands[r[6]]=lands[r[6]]||[]).push(r)});
+    const cen={};(window.__PLOTS__||[]).forEach(p=>{const q=p[5].split(';').map(x=>x.split(',').map(Number));cen[p[0]]=[q.reduce((a,b)=>a+b[0],0)/q.length,q.reduce((a,b)=>a+b[1],0)/q.length]});
+    us.forEach(u=>{const mine=Object.values(lands).filter(rs=>u.taluks.includes(rs[0][0]));
+      for(let d=0;d<6;d++){const dt=new Date();dt.setDate(dt.getDate()-d);const ds=dt.toLocaleDateString('en-CA');
+        const vil=mine[Math.floor(rnd()*mine.length)][0][2];const pool=mine.filter(rs=>rs[0][2]==vil);const n=Math.min(pool.length,6+Math.floor(rnd()*10));
+        pool.slice(0,n).forEach(rs=>rs.forEach(r=>out.push([Math.random().toString(36).slice(2,10),ds+' 1'+d+':20:00',ds,u.username,u.name,r[0],r[1],r[2],r[3],r[4],r[5],r[6],r[7],r[8],r[8]?Math.round(r[8]*(.55+rnd()*.45)):0,...(()=>{const ac=Math.round(3+rnd()*rnd()*70),c=cen[r[6]]||[14.68,77.6],rad=ac*(.2+rnd()*1.3)/111320,an=rnd()*6.283;return[+(c[0]+rad*Math.sin(an)).toFixed(6),+(c[1]+rad*Math.cos(an)).toFixed(6),'',ac]})()]))) } });
+    store.set('v',out);return out.length}
+};
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=x=>Number(x)||0, fmt=x=>N(x).toLocaleString('en-IN');
+const pct=(a,b)=>b?Math.round(a*1000/b)/10:0;
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+function csv(name,head,rows){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const b=new Blob(['\ufeff'+[head,...rows].map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name+'.csv';a.click()}
+const V_LAT=15,V_LNG=16,V_ACC=18,V_HT=19,V_GR=20,V_DR=21;
+const DEATH_REASONS=['Land is bad / \u0c2d\u0c42\u0c2e\u0c3f \u0c2c\u0c3e\u0c17\u0c4b\u0c32\u0c47\u0c26\u0c41','Borewell dried up / \u0c2c\u0c4b\u0c30\u0c41\u0c2c\u0c3e\u0c35\u0c3f \u0c0e\u0c02\u0c21\u0c3f\u0c2a\u0c4b\u0c2f\u0c3f\u0c02\u0c26\u0c3f','Delay in planting / \u0c28\u0c3e\u0c1f\u0c21\u0c02\u0c32\u0c4b \u0c1c\u0c3e\u0c2a\u0c4d\u0c2f\u0c02','Summer water problem / \u0c35\u0c47\u0c38\u0c35\u0c3f\u0c32\u0c4b \u0c28\u0c40\u0c1f\u0c3f \u0c38\u0c2e\u0c38\u0c4d\u0c2f','Died while Transporting / \u0c30\u0c35\u0c3e\u0c23\u0c3e \u0c1a\u0c47\u0c38\u0c4d\u0c24\u0c41\u0c28\u0c4d\u0c28\u0c2a\u0c4d\u0c2a\u0c41\u0c21\u0c41 \u0c2e\u0c30\u0c23\u0c3f\u0c02\u0c1a\u0c3e\u0c30\u0c41','Disease / \u0c35\u0c4d\u0c2f\u0c3e\u0c27\u0c3f','Don\'t Know / \u0c24\u0c46\u0c32\u0c3f\u0c2f\u0c26\u0c41','Fire (Burnt) / \u0c05\u0c17\u0c4d\u0c28\u0c3f (\u0c15\u0c3e\u0c32\u0c3f\u0c2a\u0c4b\u0c2f\u0c3f\u0c28)','Grazing / \u0c2e\u0c47\u0c24 \u0c2e\u0c47\u0c2f\u0c21\u0c02','Health issues in family / \u0c15\u0c41\u0c1f\u0c41\u0c02\u0c2c\u0c02\u0c32\u0c4b \u0c06\u0c30\u0c4b\u0c17\u0c4d\u0c2f \u0c38\u0c2e\u0c38\u0c4d\u0c2f\u0c32\u0c41','Intercropping / \u0c05\u0c02\u0c24\u0c30 \u0c2a\u0c02\u0c1f\u0c32\u0c41','Land neglected due to division of family / \u0c15\u0c41\u0c1f\u0c41\u0c02\u0c2c \u0c35\u0c3f\u0c2d\u0c1c\u0c28 \u0c15\u0c3e\u0c30\u0c23\u0c02\u0c17\u0c3e \u0c28\u0c3f\u0c30\u0c4d\u0c32\u0c15\u0c4d\u0c37\u0c4d\u0c2f\u0c3e\u0c28\u0c3f\u0c15\u0c3f \u0c17\u0c41\u0c30\u0c48\u0c28 \u0c2d\u0c42\u0c2e\u0c3f','Land sold / \u0c05\u0c2e\u0c4d\u0c2e\u0c3f\u0c28 \u0c2d\u0c42\u0c2e\u0c3f','Member Negligence / \u0c38\u0c2d\u0c4d\u0c2f\u0c41\u0c28\u0c3f \u0c28\u0c3f\u0c30\u0c4d\u0c32\u0c15\u0c4d\u0c37\u0c4d\u0c2f\u0c02','Neighbour cheated in giving water / \u0c28\u0c40\u0c33\u0c4d\u0c32\u0c41 \u0c07\u0c1a\u0c4d\u0c1a\u0c47 \u0c35\u0c3f\u0c37\u0c2f\u0c02\u0c32\u0c4b \u0c2a\u0c4a\u0c30\u0c41\u0c17\u0c41\u0c35\u0c3e\u0c30\u0c41 \u0c2e\u0c4b\u0c38\u0c02 \u0c1a\u0c47\u0c36\u0c3e\u0c30\u0c41','No fencing / \u0c15\u0c02\u0c1a\u0c46 \u0c32\u0c47\u0c26\u0c41','No water / \u0c28\u0c40\u0c33\u0c4d\u0c32\u0c41 \u0c32\u0c47\u0c35\u0c41','Prematured Grafting / \u0c05\u0c15\u0c3e\u0c32 \u0c05\u0c02\u0c1f\u0c41\u0c15\u0c1f\u0c4d\u0c1f\u0c21\u0c02','Small family / \u0c1a\u0c3f\u0c28\u0c4d\u0c28 \u0c15\u0c41\u0c1f\u0c41\u0c02\u0c2c\u0c02','Steepy/Rocky Land / \u0c0f\u0c1f\u0c35\u0c3e\u0c32\u0c41\u0c17\u0c3e \u0c09\u0c28\u0c4d\u0c28/\u0c30\u0c3e\u0c24\u0c3f \u0c28\u0c47\u0c32','Termites / \u0c1a\u0c46\u0c26\u0c32\u0c41','Too much heat / \u0c05\u0c27\u0c3f\u0c15 \u0c35\u0c47\u0c21\u0c3f'];
+const T=0,GP=1,VC=2,VN=3,DC=4,HD=5,LD=6,SP=7,SAP=8;           // master columns
+const V_DATE=2,V_USER=3,V_NAME=4,V_T=5,V_GP=6,V_VC=7,V_VN=8,V_DC=9,V_HD=10,V_LD=11,V_SP=12,V_SAP=13,V_SV=14; // visit columns
+let S={user:null,master:[],visits:[],tab:null,idx:null};
+/* ================= login ================= */
+/* ---- fingerprint sign-in (hosted page only; the phone unlocks a login saved on that phone) ---- */
+const BIOK='fcf_bio_v1';
+const BIO_OK=HOSTED&&typeof window!=='undefined'&&!!window.PublicKeyCredential&&!!window.isSecureContext;
+function bioList(){try{return JSON.parse(localStorage.getItem(BIOK)||'[]')}catch(e){return []}}
+function bioSave(l){try{localStorage.setItem(BIOK,JSON.stringify(l))}catch(e){}}
+const b64=u=>btoa(String.fromCharCode.apply(null,new Uint8Array(u))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function bioEnroll(){
+  const u=S.user;
+  const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'FCF-ATP Trees'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:u.username,displayName:u.name||u.username},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
+  const rt=await api('deviceToken');
+  bioSave(bioList().filter(x=>x.u!==u.username).concat([{u:u.username,n:u.name||u.username,cid:b64(cred.rawId),rt}]));
+}
+async function bioOff(){const e=bioList().find(x=>x.u===S.user.username);bioSave(bioList().filter(x=>x.u!==S.user.username));if(e){try{await api('revokeDevice',e.rt)}catch(x){}}}
+async function bioSignIn(un){
+  const e=bioList().find(x=>x.u===un);if(!e)throw new Error('Fingerprint sign-in is not set up for this user');
+  await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(e.cid)}],userVerification:'required',timeout:60000}});
+  try{const r=await api('resume',e.rt);TOKEN=r.token;S.user=r.user;sessSave({tab:''})}
+  catch(x){if(/sign in again/i.test(x.message)){bioSave(bioList().filter(y=>y.u!==un));throw new Error('This fingerprint sign-in expired (password changed or user removed). Sign in with the password once, then turn fingerprint on again.')}throw x}
+}
+async function bioOffer(){
+  if(!BIO_OK||bioList().some(x=>x.u===S.user.username))return;
+  let no=false;try{no=localStorage.getItem('fcf_bio_no_'+S.user.username)==='1'}catch(e){}
+  if(no)return;
+  if(confirm('Turn on fingerprint sign-in on this phone for '+(S.user.name||S.user.username)+'?\n\nNext time you can sign in with your fingerprint instead of typing the password.')){
+    try{await bioEnroll();toast('Fingerprint sign-in is on')}catch(e){alert('Fingerprint could not be set up: '+(e&&e.message||e))}
+  }else{try{localStorage.setItem('fcf_bio_no_'+S.user.username,'1')}catch(e){}}
+}
+function showLogin(msg){
+  window.__alive=true;
+  $('#app').innerHTML=`<div class="login"><form class="box" id="lf"><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%"><path d="M32 2C18.500 2 9 11.500 9 23.500c0 14.500 16 24.500 23 32 7-7.500 23-17.500 23-32C55 11.500 45.500 2 32 2z" fill="#1f5a35"/><circle cx="32" cy="15.500" r="8.500" fill="#9bdc9f"/><circle cx="23" cy="23" r="7.500" fill="#5fb36e"/><circle cx="41" cy="23" r="7.500" fill="#5fb36e"/><circle cx="32" cy="24" r="7" fill="#7fcf8a"/><path d="M30.200 28h3.600l.8 14h-5.200z" fill="#f2b13c"/><path d="M32 41l-7 7M32 41l7 7M32 41v10" stroke="#f2b13c" stroke-width="2.200" stroke-linecap="round" fill="none"/><circle cx="32" cy="58.500" r="2.800" fill="#f2b13c"/></svg></div><h1>FCF-ATP Trees</h1><div class="sub" style="margin:2px 0 0;font-weight:600;color:var(--acc);letter-spacing:.12em;font-size:11px">VALIDATION SURVEY</div>
+  <p class="sub">Sign in with the user ID and password given by your admin.</p>${BIO_OK&&bioList().length?`<div style="margin:0 0 14px">${bioList().map(e=>`<button class="btn" type="button" data-bio="${esc(e.u)}" style="width:100%;margin-bottom:8px">&#9757; Sign in with fingerprint \u00b7 ${esc(e.n)}</button>`).join('')}<div class="small muted" style="text-align:center">or use your password</div></div>`:''}
+  <label>User ID</label><input id="lu" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+  <div style="height:12px"></div><label>Password</label><input id="lp" name="password" type="password" autocomplete="current-password" required>
+  <div class="err" id="le">${esc(msg||'')}</div><button class="btn" type="submit" style="width:100%;margin-top:16px">Sign in</button><p class="small muted" style="margin-top:12px">${DEMO||HOSTED?'':(LSOK?'Stay-signed-in memory: browser storage.':'Stay-signed-in memory: web address. After signing in, bookmark or add this page to your home screen.')}</p>${window.PasswordCredential?'<button class="btn sec" type="button" id="lsaved" style="width:100%;margin-top:10px">Use saved login (fingerprint / face)</button><p class="small muted" style="margin-top:8px">After your first sign-in, allow the browser to save the password. Next time tap the button above and confirm with your fingerprint. Several users can save their own logins on the same phone.</p>':''}
+  ${DEMO?'<p class="small muted" style="margin-top:14px">Preview mode \u00b7 admin / admin123 \u00b7 raju / raju123 \u00b7 anji / anji123</p>':''}</form></div>`;
+  const doLogin=async()=>{$('#le').textContent='';const u=$('#lu').value.trim(),p=$('#lp').value;try{const r=await api('login',u,p,true);TOKEN=r.token;S.user=r.user;if(r.rt)rtSet(r.rt);else rtSet('');sessSave({tab:''});try{await bioOffer()}catch(e){}
+      try{if(window.PasswordCredential&&navigator.credentials)await navigator.credentials.store(new PasswordCredential({id:u,password:p,name:r.user.name||u}))}catch(e){}
+      await boot()}catch(x){$('#le').textContent=x.message}};
+  $('#lf').onsubmit=e=>{e.preventDefault();doLogin()};
+  document.querySelectorAll('[data-bio]').forEach(b=>b.onclick=async()=>{$('#le').textContent='';try{await bioSignIn(b.dataset.bio);await boot()}catch(x){$('#le').textContent=(x&&x.name==='NotAllowedError')?'Fingerprint was cancelled or not recognised. Try again or use the password.':(x&&x.message||String(x))}});
+  const sb=$('#lsaved');if(sb)sb.onclick=async()=>{try{const c=await navigator.credentials.get({password:true,mediation:'required'});if(c&&c.password){$('#lu').value=c.id;$('#lp').value=c.password;doLogin()}else $('#le').textContent='No saved login found. Sign in once and allow the browser to save the password.'}catch(e){$('#le').textContent='Saved logins are not available here. Tap the User ID box and choose a saved login from the keyboard bar instead.'}};
+}
+async function boot(){
+  $('#app').innerHTML='<div class="login"><div>Loading data\u2026</div></div>';
+  try{[S.master,S.visits]=await Promise.all([api('getMaster'),api('getVisits')]);S.master=S.master||[];S.visits=S.visits||[]}catch(e){if(/SESSION/.test(e.message)){sessClear();return showLogin('Session expired, please sign in again.')}showLogin('Could not load data: '+e.message+' (refresh to retry)');return}
+  buildIndex();shell();loadPlots();
+  const sv=sessLoad()||{tab:HT},ok=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.t);
+  go(sv&&sv.tab&&ok.includes(sv.tab)?sv.tab:(S.user.role==='admin'?'dash':'entry'));
+}
+function buildIndex(){
+  const I={tal:new Map(),lands:new Map(),vill:new Map()};
+  S.master.forEach(r=>{
+    const gp=r[T]+'|'+r[GP];
+    if(!I.tal.has(r[T]))I.tal.set(r[T],new Set());I.tal.get(r[T]).add(r[GP]);
+    const vk=r[T]+'|'+r[GP];if(!I.vill.has(vk))I.vill.set(vk,new Map());I.vill.get(vk).set(r[VC],r[VN]);
+    if(!I.lands.has(r[LD]))I.lands.set(r[LD],[]);I.lands.get(r[LD]).push(r);
+  });
+  // households per village: key vc -> Map(dc -> {head, lands:Set})
+  I.hh=new Map();
+  S.master.forEach(r=>{if(!I.hh.has(r[VC]))I.hh.set(r[VC],new Map());const m=I.hh.get(r[VC]);if(!m.has(r[DC]))m.set(r[DC],{dc:r[DC],head:r[HD],lands:[]});const h=m.get(r[DC]);if(!h.lands.includes(r[LD]))h.lands.push(r[LD])});
+  S.idx=I;
+}
+function shell(){
+  const adm=S.user.role==='admin';
+  const tabs=adm?[['dash','Dashboard'],['rep','Super Report'],['mon','Monthly Report'],['vil','Village Report'],['diary','Plot Diary'],['map','Map & GPS'],['entry','Field Entry'],['usr','Users'],['pw','Password']]:[['entry','Field Entry'],['mine','My Visits'],['diary','Plot Diary'],['mmon','My Monthly'],['mymap','My Map'],['pw','Password']];
+  $('#app').innerHTML=`<header class="top"><div class="brand"><i><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%"><path d="M32 2C18.500 2 9 11.500 9 23.500c0 14.500 16 24.500 23 32 7-7.500 23-17.500 23-32C55 11.500 45.500 2 32 2z" fill="#1f5a35"/><circle cx="32" cy="15.500" r="8.500" fill="#9bdc9f"/><circle cx="23" cy="23" r="7.500" fill="#5fb36e"/><circle cx="41" cy="23" r="7.500" fill="#5fb36e"/><circle cx="32" cy="24" r="7" fill="#7fcf8a"/><path d="M30.200 28h3.600l.8 14h-5.200z" fill="#f2b13c"/><path d="M32 41l-7 7M32 41l7 7M32 41v10" stroke="#f2b13c" stroke-width="2.200" stroke-linecap="round" fill="none"/><circle cx="32" cy="58.500" r="2.800" fill="#f2b13c"/></svg></i>FCF-ATP Trees</div><div class="sp"></div>
+   <div class="who"><b>${esc(S.user.name)}</b><br>${adm?'Admin':'Field user'}${DEMO?' \u00b7 preview':''}</div><button class="btn ghost sm" id="lo">Sign out</button></header>
+   <nav class="tabs">${tabs.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('')}</nav><main id="view"></main>`;
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+  $('#lo').onclick=async()=>{try{await api('logout',rtGet())}catch(e){}rtSet('');TOKEN=null;S.user=null;sessClear();showLogin()};
+}
+async function refreshVisits(){S.visits=(await api('getVisits'))||[]}
+function go(t){stopGps();S.tab=t;sessSave({tab:t});HT=t;if(RTM)hashPut();document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));({dash,map:mapTab,mymap:mapTab,mon:monthly,mmon:myMonthly,rep:superReport,vil:villageReport,entry,usr:users,mine,diary:plotDiary,pw:password})[t]();mobileNav()}
+function mobileNav(){const nv=document.querySelector('nav.tabs'),on=nv&&nv.querySelector('button.on');if(on)nv.scrollLeft=on.offsetLeft-(nv.clientWidth-on.offsetWidth)/2;window.scrollTo(0,0)}
+/* ================= FIELD ENTRY (multi-dependent dropdowns + auto Land ID) ================= */
+const sel={t:'',gp:'',vc:'',dc:'',land:''};
+function visitedLandsToday(){const d=todayStr(),me=S.user.username;return new Set(S.visits.filter(v=>v[V_DATE]===d&&v[V_USER]===me).map(v=>String(v[V_LD])))}
+function opts(list,cur,ph){return `<option value="">${ph}</option>`+list.map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(cur)?' selected':''}>${esc(l)}</option>`).join('')}
+function entry(){
+  $('#view').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2>Field entry</h2><div id="todayStat" class="muted small"></div></div>
+  <p class="muted small" style="margin:4px 0 14px">Pick Taluk \u2192 Gram Panchayat \u2192 Village \u2192 Household. The Land ID fills in automatically.</p>
+  <div class="grid g2">
+   <div><label>Taluk</label><select id="s_t"></select></div>
+   <div><label>Gram Panchayat</label><select id="s_gp"></select></div>
+   <div><label>Village</label><select id="s_vc"></select></div>
+   <div><label>Household (code \u2013 head)</label><select id="s_dc"></select></div>
+  </div>
+  <div style="margin-top:12px" class="row"><div style="flex:1;min-width:200px"><label>Or type a Land ID</label><input id="q_land" inputmode="numeric" placeholder="e.g. 16305"></div></div></div>
+  <div id="landCard"></div><div id="todayList"></div>`;
+  ['t','gp','vc','dc'].forEach(k=>$('#s_'+k).onchange=e=>{sel[k]=e.target.value;cascade(k)});
+  $('#q_land').oninput=e=>{const v=e.target.value.trim(),r=S.idx.lands.get(Number(v));if(r){const x=r[0];sel.t=x[T];sel.gp=x[GP];sel.vc=x[VC];sel.dc=x[DC];sel.land=x[LD];fillSelects();renderLand()}};
+  if(!sel.t&&S.idx.tal.size===1){sel.t=[...S.idx.tal.keys()][0]}
+  cascade(null,true);renderToday();
+}
+function cascade(from,init){
+  const order=['t','gp','vc','dc'];
+  if(from){const i=order.indexOf(from);order.slice(i+1).forEach(k=>sel[k]='');sel.land=''}
+  // auto-pick when only one option exists
+  for(const k of order){ const o=optList(k); if(!sel[k]&&o.length===1&&(sel[order[order.indexOf(k)-1]]||k==='t'))sel[k]=o[0][0]; if(sel[k]&&!o.find(x=>String(x[0])===String(sel[k])))sel[k]=''; }
+  fillSelects();
+  if(sel.dc){const h=S.idx.hh.get(Number(sel.vc)).get(Number(sel.dc));const done=visitedLandsToday();
+    if(!sel.land||!h.lands.includes(Number(sel.land)))sel.land=h.lands.find(l=>!done.has(String(l)))??h.lands[0];}
+  renderLand();
+  if(from==='dc'&&sel.land&&window.innerWidth<=700){const lc=document.getElementById('landCard');if(lc&&lc.scrollIntoView)setTimeout(()=>lc.scrollIntoView({behavior:'smooth',block:'start'}),60)}
+}
+function optList(k){
+  if(k==='t')return [...S.idx.tal.keys()].sort().map(x=>[x,x]);
+  if(k==='gp')return sel.t?[...S.idx.tal.get(sel.t)].sort().map(x=>[x,x]):[];
+  if(k==='vc')return sel.gp?[...S.idx.vill.get(sel.t+'|'+sel.gp)].sort((a,b)=>a[1].localeCompare(b[1])).map(([c,n])=>[c,n+' ('+c+')']):[];
+  if(k==='dc')return sel.vc?[...S.idx.hh.get(Number(sel.vc)).values()].sort((a,b)=>a.dc-b.dc).map(h=>[h.dc,h.dc+' \u2013 '+h.head+(h.lands.length>1?'  ('+h.lands.length+' plots)':'')]):[];
+}
+function fillSelects(){const ph={t:'Select taluk',gp:'Select gram panchayat',vc:'Select village',dc:'Select household'};
+  ['t','gp','vc','dc'].forEach(k=>{const e=$('#s_'+k);if(!e)return;e.innerHTML=opts(optList(k),sel[k],ph[k]);e.disabled=k!=='t'&&!sel[k==='gp'?'t':k==='vc'?'gp':'vc']})}
+function renderLand(){
+  const c=$('#landCard');if(!c)return;
+  if(mini){try{mini.remove()}catch(e){}mini=null;miniLayer=null}
+  if(!sel.land){c.innerHTML=sel.vc?villageProgress():'';return}
+  const rows=S.idx.lands.get(Number(sel.land)),h=S.idx.hh.get(Number(sel.vc)).get(Number(sel.dc)),done=visitedLandsToday();
+  const prev={};S.visits.filter(v=>v[V_DATE]===todayStr()&&String(v[V_LD])===String(sel.land)&&v[V_USER]===S.user.username).forEach(v=>prev[v[V_SP]+'|'+v[V_SAP]]=v);
+  c.innerHTML=`<div class="card"><div class="landbox"><div><label style="margin:0">Land ID (auto)</label><div class="id" id="landId">${esc(sel.land)}</div></div>
+   <div class="small"><b>${esc(rows[0][HD])}</b><br>${esc(rows[0][VN])} \u00b7 ${esc(rows[0][GP])}</div><div class="sp"></div>
+   ${done.has(String(sel.land))?'<span class="pill">Visited today \u2713</span>':'<span class="pill warn">Not visited yet</span>'}</div>
+   ${h.lands.length>1?`<div style="margin-top:12px"><label>Plots of this household (${h.lands.length})</label><div class="chips">${h.lands.map(l=>`<button type="button" class="chip${l==sel.land?' on':''}${done.has(String(l))?' done':''}" data-l="${l}">${l}</button>`).join('')}</div></div>`:''}
+   <div style="margin-top:14px"><label>Species planted \u2192 survived count</label>
+   ${rows.map((r,i)=>r[SAP]>0?`<div class="row" style="margin:6px 0"><div style="flex:1;min-width:150px"><b>${esc(r[SP])}</b><div class="small muted">Saplings planted: ${fmt(r[SAP])}</div></div>
+     <div style="width:110px"><label class="small muted" style="margin:0">Survived</label><input type="number" min="0" max="${r[SAP]}" inputmode="numeric" class="sv" data-i="${i}" data-max="${r[SAP]}" placeholder="Survived" value="${(prev[r[SP]+'|'+r[SAP]]||{})[V_SV]??''}"></div>
+     <div style="width:110px"><label class="small muted" style="margin:0">Height (cms)</label><input type="number" min="0" step="any" inputmode="decimal" class="ht" data-i="${i}" placeholder="Height (cms)" value="${(prev[r[SP]+'|'+r[SAP]]||{})[V_HT]??''}"></div>
+     <div style="width:110px"><label class="small muted" style="margin:0">Girth (cms)</label><input type="number" min="0" step="any" inputmode="decimal" class="gr" data-i="${i}" placeholder="Girth (cms)" value="${(prev[r[SP]+'|'+r[SAP]]||{})[V_GR]??''}"></div>
+     <div style="width:100%;max-width:260px"><label class="small muted" style="margin:0">Tree death reason</label><select class="dr" data-i="${i}"><option value="">- Select reason -</option>${DEATH_REASONS.map(x=>`<option${(prev[r[SP]+'|'+r[SAP]]||{})[V_DR]===x?' selected':''}>${x}</option>`).join('')}</select></div></div>`
+     :`<div class="small muted" style="margin:6px 0">No planting recorded for this plot (still counts as a visited plot).</div>`).join('')}
+   <button type="button" class="btn sec sm" id="allOk">All survived</button></div>
+   <div class="grid g2" style="margin-top:14px"><div><label>GPS location</label><div class="row"><input id="gps" readonly placeholder="Not captured" style="flex:1;min-width:150px"><button type="button" class="btn sec sm" id="gpsBtn">\ud83d\udccd Capture</button></div><div style="margin-top:6px"><span class="pill warn" id="gpsAcc">Waiting for GPS</span> <span class="pill" id="inPlot" style="display:none"></span> <span class="small muted" id="gpsHint"></span></div></div>
+   <div><label>Remarks (optional)</label><input id="rem" placeholder="Any note"></div></div>
+   <div id="miniMap" class="minimap hide"></div><div class="err" id="se"></div><div class="sticky-save"><button class="btn" id="save" style="width:100%">Save visit${sel.land?' \u00b7 Land '+esc(sel.land):''}</button></div></div>`;
+  c.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{sel.land=b.dataset.l;renderLand()});
+  $('#allOk').onclick=()=>c.querySelectorAll('.sv').forEach(i=>i.value=i.dataset.max);
+  $('#gpsBtn').onclick=captureGps;captureGps();
+  $('#save').onclick=saveVisit;
+}
+function villageProgress(){
+  const lands=new Set(S.master.filter(r=>String(r[VC])===String(sel.vc)).map(r=>r[LD]));const vis=new Set(S.visits.filter(v=>String(v[V_VC])===String(sel.vc)).map(v=>v[V_LD]));
+  return `<div class="card muted">Pick a household to continue. This village: <b>${[...lands].filter(l=>vis.has(l)).length}/${lands.size}</b> plots visited.</div>`}
+let GPS=null,gpsWatch=null,mini=null,miniLayer=null;
+const accClass=a=>a<=10?'good':a<=30?'warn':'bad', accText=a=>a<=10?'Good':a<=30?'Fair':'Weak';
+function stopGps(){if(gpsWatch!=null&&navigator.geolocation){try{navigator.geolocation.clearWatch(gpsWatch)}catch(e){}}gpsWatch=null}
+let LL=null;
+function loadLeaflet(){
+  if(window.L)return Promise.resolve();if(LL)return LL;
+  LL=new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l);
+    const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';sc.onload=ok;sc.onerror=()=>{LL=null;no(new Error('Map could not load. Check your internet connection.'))};document.head.appendChild(sc)});
+  return LL;
+}
+function baseMap(el){
+  const m=L.map(el),st=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}),
+    sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'});
+  st.addTo(m);L.control.layers({Street:st,Satellite:sat}).addTo(m);return m;
+}
+function gpsUi(msg){
+  const g=$('#gps'),b=$('#gpsAcc'),h=$('#gpsHint'),ip=$('#inPlot');if(!g||!b)return;
+  if(!GPS){g.value='';b.className='pill warn';b.textContent=msg||'Waiting for GPS';if(ip)ip.style.display='none';return}
+  g.value=GPS.lat+', '+GPS.lng;b.className='pill '+accClass(GPS.acc);b.textContent='\u00b1'+GPS.acc+' m \u00b7 '+accText(GPS.acc);
+  const pc=plotCheck(sel.land,GPS.lat,GPS.lng);
+  if(ip){if(pc){ip.style.display='';ip.className='pill '+(pc.inside?'good':'bad');ip.textContent=pc.inside?'Inside plot':'Outside plot by '+pc.dist+' m'}else ip.style.display='none'}
+  h.textContent=pc&&!pc.inside?'You are outside this plot boundary. Walk into the plot and tap Capture again.':(GPS.acc>30?'Weak signal: move to open sky and tap Capture again.':'');
+  loadLeaflet().then(()=>{const m2=$('#miniMap');if(!m2||!GPS)return;m2.classList.remove('hide');
+    if(!mini){mini=baseMap('miniMap');miniLayer=L.layerGroup().addTo(mini)}
+    miniLayer.clearLayers();const ll=[GPS.lat,GPS.lng],fit=[ll];
+    ((S.plotBy&&S.plotBy.get(Number(sel.land)))||[]).forEach(p=>{L.polygon(p.ring,{color:'#3b82f6',weight:2,fillOpacity:.1}).addTo(miniLayer);p.ring.forEach(x=>fit.push(x))});
+    L.circle(ll,{radius:GPS.acc,color:'#2f6b3a',weight:1,fillOpacity:.15}).addTo(miniLayer);
+    L.circleMarker(ll,{radius:7,color:'#fff',weight:2,fillColor:'#c8791a',fillOpacity:1}).addTo(miniLayer);
+    if(fit.length>1)mini.fitBounds(L.latLngBounds(fit),{padding:[20,20],maxZoom:19});else mini.setView(ll,GPS.acc>60?16:18);mini.invalidateSize()}).catch(()=>{});
+}
+function captureGps(){
+  stopGps();GPS=null;gpsUi('Locating...');
+  if(!navigator.geolocation){gpsUi('GPS not available');return}
+  let best=null;const t0=Date.now();
+  gpsWatch=navigator.geolocation.watchPosition(p=>{
+    const acc=Math.round(p.coords.accuracy);
+    if(!best||acc<best.acc){best={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc};GPS=best;gpsUi()}
+    if(best.acc<=8||Date.now()-t0>20000)stopGps();
+  },()=>{stopGps();if(!GPS)gpsUi('Not captured (allow location)')},{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+  setTimeout(stopGps,22000);
+}
+async function saveVisit(){
+  const rows=S.idx.lands.get(Number(sel.land)),entries=rows.map((r,i)=>{const el=document.querySelector(`.sv[data-i="${i}"]`);return{species:r[SP],sap:r[SAP],survived:el?el.value:'',height:(document.querySelector(`.ht[data-i="${i}"]`)||{}).value||'',girth:(document.querySelector(`.gr[data-i="${i}"]`)||{}).value||'',reason:(document.querySelector(`.dr[data-i="${i}"]`)||{}).value||''}});
+  const bad=[...document.querySelectorAll('.sv')].find(e=>e.value!==''&&(N(e.value)<0||N(e.value)>N(e.dataset.max)));
+  if(bad){$('#se').textContent='Survived cannot be more than saplings planted ('+bad.dataset.max+').';return}
+  const bg=[...document.querySelectorAll('.ht,.gr')].find(e=>e.value!==''&&!(N(e.value)>=0));
+  if(bg){$('#se').textContent='Height and girth must be numbers in cms.';return}
+  $('#save').disabled=true;
+  try{await api('saveVisit',{landId:sel.land,lat:GPS&&GPS.lat,lng:GPS&&GPS.lng,acc:GPS&&GPS.acc,remarks:$('#rem').value,entries});await refreshVisits();toast('Saved \u2713 Land '+sel.land);
+    // auto-advance: next plot of same household, else next unvisited household in the village
+    const done=visitedLandsToday(),h=S.idx.hh.get(Number(sel.vc)).get(Number(sel.dc));let nxt=h.lands.find(l=>!done.has(String(l)));
+    if(nxt){sel.land=nxt}else{const hs=[...S.idx.hh.get(Number(sel.vc)).values()].sort((a,b)=>a.dc-b.dc);const all=new Set(S.visits.map(v=>String(v[V_LD])));const n=hs.find(x=>x.dc>h.dc&&x.lands.some(l=>!all.has(String(l))))||hs.find(x=>x.lands.some(l=>!all.has(String(l))));
+      if(n){sel.dc=n.dc;sel.land=n.lands.find(l=>!all.has(String(l)))}else{sel.dc='';sel.land=''}}
+    fillSelects();renderLand();renderToday();{const lc=$('#landCard');if(window.innerWidth<=700&&lc&&lc.firstChild&&lc.scrollIntoView)lc.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'})}
+  }catch(e){$('#se').textContent=e.message;$('#save').disabled=false}
+}
+function renderToday(){
+  const d=todayStr(),me=S.user.username,t=S.visits.filter(v=>v[V_DATE]===d&&v[V_USER]===me);
+  const pl=new Set(t.map(v=>v[V_LD])),vl=new Set(t.map(v=>v[V_VN]));
+  const s=$('#todayStat');if(s)s.innerHTML=`Today: <b>${pl.size}</b> plots \u00b7 <b>${vl.size}</b> villages`;
+  const L=$('#todayList');if(!L)return;const seen=new Map();t.forEach(v=>seen.set(v[V_LD],v));
+  L.innerHTML=seen.size?`<div class="card"><h3>Visited today</h3><div class="tbl-wrap" style="margin-top:8px"><table><tr><th>Land ID</th><th>Village</th><th>Household</th></tr>${[...seen.values()].reverse().map(v=>`<tr><td>${v[V_LD]}</td><td>${esc(v[V_VN])}</td><td>${esc(v[V_HD])}</td></tr>`).join('')}</table></div></div>`:'';
+}
+/* ================= MY VISITS ================= */
+const MF={from:'',to:'',q:''};
+async function mine(){
+  $('#view').innerHTML='<div class="card">Loading...</div>';await refreshVisits();
+  $('#view').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2>My visits</h2><button class="btn sec sm" id="mx">Export CSV</button></div>
+  <div class="grid g4" style="margin-top:12px"><div><label>From</label><input type="date" id="m_f" value="${MF.from}"></div><div><label>To</label><input type="date" id="m_t" value="${MF.to}"></div>
+  <div><label>Search village / land / name</label><input id="m_q" value="${esc(MF.q)}" placeholder="Type to filter"></div></div></div><div id="mbody"></div>`;
+  $('#m_f').onchange=e=>{MF.from=e.target.value;mineBody()};$('#m_t').onchange=e=>{MF.to=e.target.value;mineBody()};$('#m_q').oninput=e=>{MF.q=e.target.value;mineBody()};
+  mineBody();
+}
+function mineData(){
+  const q=MF.q.toLowerCase(),L=new Map();
+  S.visits.slice().sort((a,b)=>String(a[1]).localeCompare(String(b[1]))).forEach(v=>{
+    if(S.user.role!=='admin'&&v[V_USER]!==S.user.username)return;
+    if(MF.from&&v[V_DATE]<MF.from)return;if(MF.to&&v[V_DATE]>MF.to)return;
+    if(q&&!(v[V_VN]+' '+v[V_LD]+' '+v[V_HD]+' '+v[V_GP]).toLowerCase().includes(q))return;
+    const k=String(v[V_LD]);let p=L.get(k);if(!p){p={land:v[V_LD],head:v[V_HD],vc:v[V_VC],vn:v[V_VN],gp:v[V_GP],t:v[V_T],sp:new Map(),date:''};L.set(k,p)}
+    p.date=v[V_DATE];p.sp.set(v[V_SP]+'|'+v[V_SAP],{sap:N(v[V_SAP]),sv:v[V_SV]===''?null:N(v[V_SV])});
+  });
+  const V=new Map();
+  L.forEach(p=>{let g=V.get(p.vc);if(!g){g={vn:p.vn,gp:p.gp,t:p.t,lands:[],sap:0,sv:0,chk:0};V.set(p.vc,g)}g.lands.push(p);
+    p.sp.forEach(s=>{if(s.sap>0&&s.sv!=null){g.sap+=s.sap;g.sv+=s.sv}})});
+  return [...V.values()].sort((a,b)=>a.vn.localeCompare(b.vn));
+}
+function mineCov(){ // per village code: all master plots vs plots visited (all dates, this user's scope)
+  const C=new Map(),seen=new Set(S.visits.filter(v=>S.user.role==='admin'||v[V_USER]===S.user.username).map(v=>String(v[V_LD])));
+  S.master.forEach(r=>{let c=C.get(r[VC]);if(!c){c={all:new Map(),vis:new Set()};C.set(r[VC],c)}const k=String(r[LD]);if(!c.all.has(k))c.all.set(k,r[HD]);if(seen.has(k))c.vis.add(k)});
+  return C;
+}
+function mineBody(){
+  const G=mineData(),SPC=new Map(),COV=mineCov();let allP=0,visP=0;G.forEach(g=>{const c=COV.get(g.lands[0]&&g.lands[0].vc);if(c){allP+=c.all.size;visP+=c.vis.size}});let plots=0,sap=0,sv=0;
+  G.forEach(g=>{plots+=g.lands.length;sap+=g.sap;sv+=g.sv;g.lands.forEach(p=>p.sp.forEach((s,n)=>{if(s.sap>0&&s.sv!=null){const nm=n.split('|')[0],o=SPC.get(nm)||{sap:0,sv:0};o.sap+=s.sap;o.sv+=s.sv;SPC.set(nm,o)}}))});
+  const rows=[];
+  G.forEach(g=>g.lands.forEach(p=>p.sp.forEach((s,n)=>{if(s.sap>0)rows.push([g.vn,g.gp,p.land,p.head,n.split('|')[0],s.sap,s.sv==null?'':s.sv,s.sv==null?'':s.sap-s.sv,s.sv==null?'':pct(s.sv,s.sap),p.date])})));
+  const sc=(p)=>p>=75?'var(--ok)':p>=50?'var(--acc)':'var(--bad)';
+  $('#mbody').innerHTML=`<div class="grid g4" style="margin-bottom:16px"><div class="kpi"><span>Total plots</span><b>${fmt(allP)}</b></div><div class="kpi"><span>Plots visited</span><b>${fmt(visP)}</b></div><div class="kpi"><span>Empty (not visited)</span><b style="color:var(--bad)">${fmt(allP-visP)}</b></div><div class="kpi"><span>Saplings planted</span><b>${fmt(sap)}</b></div>
+   <div class="kpi"><span>Survived</span><b>${fmt(sv)}</b></div><div class="kpi"><span>Died</span><b style="color:var(--bad)">${fmt(sap-sv)}</b></div><div class="kpi"><span>Survival</span><b>${pct(sv,sap)}%</b></div></div>
+   <div class="card"><h3>Species-wise survival</h3><div style="margin-top:8px">${[...SPC].sort((a,b)=>b[1].sap-a[1].sap).map(([n,o])=>`<div class="hb" style="grid-template-columns:minmax(80px,210px) minmax(30px,1fr) auto"><span>${esc(n)}</span><div class="bar"><i style="width:${pct(o.sv,o.sap)}%;background:${sc(pct(o.sv,o.sap))}"></i></div><b class="small">${pct(o.sv,o.sap)}% &middot; died ${fmt(o.sap-o.sv)}/${fmt(o.sap)}</b></div>`).join('')||'<p class="muted">No survival counts entered yet</p>'}</div></div>
+   ${G.map(g=>`<div class="card"><div class="row" style="justify-content:space-between"><div><h3>${esc(g.vn)}</h3><div class="small muted">${esc(g.gp)} &middot; ${esc(g.t)}</div></div>
+   <div class="small" style="text-align:right">${(c=>c?`Total plots <b>${c.all.size}</b> &middot; visited <b>${c.vis.size}</b> &middot; empty <b style="color:var(--bad)">${c.all.size-c.vis.size}</b><br>`:'')(COV.get(g.lands[0]&&g.lands[0].vc))}<b>${g.lands.length}</b> plots in this view &middot; planted <b>${fmt(g.sap)}</b> &middot; survived <b>${fmt(g.sv)}</b> &middot; died <b style="color:var(--bad)">${fmt(g.sap-g.sv)}</b> &middot; <b>${pct(g.sv,g.sap)}%</b></div></div>
+   <div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>Land ID</th><th>Household</th><th>Species</th><th class="n">Planted</th><th class="n">Survived</th><th class="n">Died</th><th>Survival %</th><th>Date</th></tr></thead><tbody>
+   ${g.lands.map(p=>{const e=[...p.sp].filter(([n,s])=>s.sap>0);return e.length?e.map(([n,s],i)=>`<tr>${i?'<td></td><td></td>':`<td><b>${p.land}</b></td><td>${esc(p.head)}</td>`}<td>${esc(n.split('|')[0])}</td><td class="n">${fmt(s.sap)}</td><td class="n">${s.sv==null?'-':fmt(s.sv)}</td><td class="n" style="color:var(--bad)">${s.sv==null?'-':fmt(s.sap-s.sv)}</td>
+   <td>${s.sv==null?'-':`<div class="row" style="gap:6px;flex-wrap:nowrap"><div class="bar" style="width:70px"><i style="width:${pct(s.sv,s.sap)}%;background:${sc(pct(s.sv,s.sap))}"></i></div><span class="small">${pct(s.sv,s.sap)}%</span></div>`}</td><td>${i?'':p.date}</td></tr>`).join(''):`<tr><td><b>${p.land}</b></td><td>${esc(p.head)}</td><td class="muted" colspan="5">No planting recorded</td><td>${p.date}</td></tr>`}).join('')}</tbody></table></div>${(c=>{if(!c||c.all.size===c.vis.size)return '';const e=[...c.all].filter(([k])=>!c.vis.has(k));return `<details style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:600">Empty plots not yet visited (${e.length})</summary><div class="tbl-wrap" style="margin-top:6px"><table><thead><tr><th>Land ID</th><th>Household</th></tr></thead><tbody>${e.map(([k,h])=>`<tr><td><b>${esc(k)}</b></td><td>${esc(h)}</td></tr>`).join('')}</tbody></table></div></details>`})(COV.get(g.lands[0]&&g.lands[0].vc))}</div>`).join('')||'<div class="card muted">No visits found for this filter.</div>'}`;
+  $('#mx').onclick=()=>csv('my_visits_village_wise',['Village','Gram Panchayat','Land ID','Household','Species','Planted','Survived','Died','Survival %','Date'],rows);
+}
+/* ================= generic table ================= */
+function table(head,rows,o={}){const num=o.num||[],wrap=o.wrap||[];
+  return `<div class="tbl-wrap"><table><thead><tr>${head.map((h,i)=>`<th class="${num.includes(i)?'n':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${num.includes(i)?'n':''} ${wrap.includes(i)?'wrap':''}">${c??''}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${head.length}" class="muted">No data yet</td></tr>`}</tbody></table></div>`}
+/* ================= ADMIN: reports engine ================= */
+function plotStats(visits){ // per land: latest survival per species + visit meta, from filtered visits
+  const P=new Map();
+  visits.slice().sort((a,b)=>String(a[1]).localeCompare(String(b[1]))).forEach(v=>{
+    const k=String(v[V_LD]);let p=P.get(k);if(!p){p={land:v[V_LD],vc:v[V_VC],users:new Set(),dates:new Set(),sp:new Map(),last:'',head:v[V_HD]};P.set(k,p)}
+    p.users.add(v[V_NAME]);p.dates.add(v[V_DATE]);p.last=v[V_DATE]>p.last?v[V_DATE]:p.last;p.sp.set(v[V_SP]+'|'+v[V_SAP],{sap:N(v[V_SAP]),sv:v[V_SV]===''?null:N(v[V_SV]),u:v[V_NAME],d:v[V_DATE]});
+  });return P}
+function villageRows(visits,talukF){
+  const P=plotStats(visits),V=new Map();
+  S.master.forEach(r=>{if(talukF&&r[T]!==talukF)return;let v=V.get(r[VC]);if(!v){v={t:r[T],gp:r[GP],vc:r[VC],vn:r[VN],lands:new Set(),sap:0,sv:0,vis:new Set(),users:new Set(),last:'',svSap:0}; V.set(r[VC],v)}
+    v.lands.add(r[LD]);v.sap+=N(r[SAP])});
+  P.forEach(p=>{const v=V.get(p.vc);if(!v)return;v.vis.add(String(p.land));p.users.forEach(u=>v.users.add(u));if(p.last>v.last)v.last=p.last;p.sp.forEach(s=>{if(s.sv!=null){v.sv+=s.sv;v.svSap+=s.sap}})});
+  return [...V.values()];
+}
+const days=(a,b)=>{const o=[];for(let d=new Date(a+'T00:00');d<=new Date(b+'T00:00');d.setDate(d.getDate()+1))o.push(d.toLocaleDateString('en-CA'));return o};
+/* ================= ADMIN: dashboard ================= */
+async function dash(){
+  $('#view').innerHTML='<div class="card">Loading\u2026</div>';await refreshVisits();
+  let ulist=[];try{ulist=(await api('listUsers'))||[]}catch(e){}
+  const V=S.visits,P=plotStats(V),totalPlots=S.idx.lands.size,visited=P.size,d=todayStr();
+  const tp=new Set(V.filter(v=>v[V_DATE]===d).map(v=>v[V_LD])).size;
+  let sap=0,sv=0;P.forEach(p=>p.sp.forEach(s=>{if(s.sv!=null){sap+=s.sap;sv+=s.sv}}));
+  const vills=new Set(V.map(v=>v[V_VC])).size;
+  const last=days(new Date(Date.now()-13*864e5).toLocaleDateString('en-CA'),d);
+  const per=last.map(x=>new Set(V.filter(v=>v[V_DATE]===x).map(v=>v[V_LD])).size),mx=Math.max(1,...per);
+  const tal=new Map();S.master.forEach(r=>{let t=tal.get(r[T]);if(!t){t={all:new Set(),vis:new Set()};tal.set(r[T],t)}t.all.add(r[LD])});P.forEach((p,k)=>{const r=S.idx.lands.get(Number(k));if(r)tal.get(r[0][T]).vis.add(k)});
+  const tu=new Map();V.filter(v=>v[V_DATE]===d).forEach(v=>{if(!tu.has(v[V_NAME]))tu.set(v[V_NAME],new Set());tu.get(v[V_NAME]).add(v[V_LD])});
+  // ---- field days by user ----
+  const cm=d.slice(0,7),UM=new Map(),todayBy=new Map();
+  const mkU=(un,nm)=>{if(!UM.has(un))UM.set(un,{un:String(un),nm:nm||un,dates:new Set(),lands:new Set(),vils:new Set(),first:'',last:''});return UM.get(un)};
+  ulist.forEach(u=>{if(u.active&&u.role!=='admin')mkU(u.username,u.name)});
+  V.forEach(v=>{const o=mkU(v[V_USER],v[V_NAME]);if(v[V_NAME])o.nm=v[V_NAME];o.dates.add(v[V_DATE]);o.lands.add(String(v[V_LD]));o.vils.add(v[V_VC]);if(!o.first||v[V_DATE]<o.first)o.first=v[V_DATE];if(v[V_DATE]>o.last)o.last=v[V_DATE];
+    if(v[V_DATE]===d){if(!todayBy.has(v[V_USER]))todayBy.set(v[V_USER],new Set());todayBy.get(v[V_USER]).add(String(v[V_LD]))}});
+  const fd=[...UM.values()].map(o=>({o,nd:o.dates.size,md:[...o.dates].filter(x=>x.slice(0,7)===cm).length,np:o.lands.size,nv:o.vils.size,td:(todayBy.get(o.un)||new Set()).size}))
+    .sort((a,b)=>b.nd-a.nd||b.np-a.np||String(a.o.nm).localeCompare(String(b.o.nm)));
+  const dots=o=>last.map(x=>`<span title="${x}" style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px;background:${o.dates.has(x)?'var(--pri)':'var(--line)'}"></span>`).join('');
+  const fdHead=['User','Field days','This month','Plots','Avg plots / day','Villages','Today','Last 14 days','First visit','Last visit'];
+  const fdRows=fd.map(r=>[`<b>${esc(r.o.nm)}</b><div class="small muted">${esc(r.o.un)}</div>`,`<b>${r.nd}</b>`,r.md,fmt(r.np),r.nd?Math.round(r.np*10/r.nd)/10:0,r.nv,r.td?`<span class="pill">${r.td} plot${r.td>1?'s':''}</span>`:'<span class="muted">-</span>',dots(r.o),r.o.first||'-',r.o.last||'-']);
+  // ---- species totals (overall and area-wise) ----
+  const spAgg=keyf=>{const M=new Map();S.master.forEach(r=>{if(!r[SP]||r[SP]===0||r[SP]==='0')return;const a=keyf(r),k=a+'\u0001'+r[SP];let o=M.get(k);if(!o){o={a,sp:r[SP],lands:new Set(),vis:new Set(),sap:0,ssap:0,sv:0};M.set(k,o)}
+      const sap=N(r[SAP]);o.sap+=sap;o.lands.add(String(r[LD]));const p=P.get(String(r[LD]));if(p){const x=p.sp.get(r[SP]+'|'+r[SAP]);if(x&&x.sv!=null){o.vis.add(String(r[LD]));o.ssap+=x.sap;o.sv+=x.sv}}});return [...M.values()]};
+  const spTot=rows=>rows.reduce((t,o)=>{t.sap+=o.sap;t.ssap+=o.ssap;t.sv+=o.sv;t.pl+=o.lands.size;t.vp+=o.vis.size;return t},{sap:0,ssap:0,sv:0,pl:0,vp:0});
+  const spRow=(o,first)=>[...first,fmt(o.lands.size),fmt(o.vis.size),`<span style="color:var(--bad)">${fmt(o.lands.size-o.vis.size)}</span>`,fmt(o.sap),fmt(o.ssap),`<b>${fmt(o.sv)}</b>`,fmt(o.ssap-o.sv),o.ssap?`<span class="pill">${pct(o.sv,o.ssap)}%</span>`:'<span class="muted">-</span>'];
+  const spHead=h=>[...h,'Total plots','Plots visited','Empty plots','Saplings planted','Saplings checked','Survived','Died','Survival %'];
+  const spAll=spAgg(()=>'All').sort((a,b)=>b.sap-a.sap),spT=spTot(spAll);
+  const spCard=`<div class="card"><div class="row" style="justify-content:space-between"><h3>Species: total saplings and survived</h3><button class="btn sec sm" id="spx">Export CSV</button></div>
+   <p class="small muted" style="margin:4px 0 10px">${spAll.length} species. Survived is counted from the latest visit of each plot; "Saplings checked" is the planted number of plots already visited, so survival % compares like with like.</p>
+   ${table(spHead(['Species']),[...spAll.map(o=>spRow(o,['<b>'+esc(o.sp)+'</b>'])),['<b>Total</b>',fmt(spT.pl),fmt(spT.vp),fmt(spT.pl-spT.vp),'<b>'+fmt(spT.sap)+'</b>',fmt(spT.ssap),'<b>'+fmt(spT.sv)+'</b>',fmt(spT.ssap-spT.sv),spT.ssap?'<span class="pill">'+pct(spT.sv,spT.ssap)+'%</span>':'-']],{num:[1,2,3,4,5,6,7,8]})}</div>`;
+  const spaCard=`<div class="card"><div class="row" style="justify-content:space-between"><h3>Species by area</h3><div class="row"><select id="spa_l" style="width:auto"><option value="t">Taluk</option><option value="g">Gram Panchayat</option><option value="v">Village</option></select><button class="btn sec sm" id="saax">Export CSV</button></div></div><div id="spa_b" style="margin-top:10px"></div></div>`;
+  const spaKey={t:r=>r[T],g:r=>r[T]+' / '+r[GP],v:r=>r[VN]+' ('+r[GP]+')'};let spaL='t',spaData=[];
+  const spaRender=()=>{spaData=spAgg(spaKey[spaL]).sort((a,b)=>a.a.localeCompare(b.a)||b.sap-a.sap);
+    const by=new Map();spaData.forEach(o=>{if(!by.has(o.a))by.set(o.a,[]);by.get(o.a).push(o)});
+    const rows=[];by.forEach((L,a)=>{const t=spTot(L);L.forEach((o,i)=>rows.push(spRow(o,[i?'':'<b>'+esc(a)+'</b>',esc(o.sp)])));
+      rows.push(['<span class="muted">'+esc(a)+' total ('+L.length+' species)</span>','',fmt(t.pl),fmt(t.vp),fmt(t.pl-t.vp),'<b>'+fmt(t.sap)+'</b>',fmt(t.ssap),'<b>'+fmt(t.sv)+'</b>',fmt(t.ssap-t.sv),t.ssap?'<span class="pill">'+pct(t.sv,t.ssap)+'%</span>':'-'])});
+    $('#spa_b').innerHTML=table(spHead([{t:'Taluk',g:'Gram Panchayat',v:'Village'}[spaL],'Species']),rows,{num:[2,3,4,5,6,7,8,9]})};
+  const cvKey={t:r=>r[T],g:r=>r[T]+' / '+r[GP],v:r=>r[VN]+' ('+r[GP]+')'};let cvL='t',cvData=[];
+  const cvRender=()=>{const M=new Map();S.master.forEach(r=>{const a=cvKey[cvL](r);let o=M.get(a);if(!o){o={a,all:new Set(),vis:new Set()};M.set(a,o)}const k=String(r[LD]);o.all.add(k);if(P.has(k))o.vis.add(k)});
+    cvData=[...M.values()].sort((a,b)=>String(a.a).localeCompare(String(b.a)));const tt=cvData.reduce((x,o)=>{x.a+=o.all.size;x.v+=o.vis.size;return x},{a:0,v:0});
+    const bar=(v,a)=>`<div class="row" style="gap:6px;flex-wrap:nowrap"><div class="bar" style="width:70px"><i style="width:${pct(v,a)}%"></i></div><span class="small">${pct(v,a)}%</span></div>`;
+    $('#cv_b').innerHTML=table([{t:'Taluk',g:'Gram Panchayat',v:'Village'}[cvL],'Total plots','Plots visited','Empty (not visited)','Coverage'],[...cvData.map(o=>['<b>'+esc(o.a)+'</b>',fmt(o.all.size),fmt(o.vis.size),`<span style="color:var(--bad)">${fmt(o.all.size-o.vis.size)}</span>`,bar(o.vis.size,o.all.size)]),['<b>Total</b>','<b>'+fmt(tt.a)+'</b>','<b>'+fmt(tt.v)+'</b>',`<b style="color:var(--bad)">${fmt(tt.a-tt.v)}</b>`,bar(tt.v,tt.a)]],{num:[1,2,3]})};
+  const fdCard=`<div class="card"><div class="row" style="justify-content:space-between"><h3>Field days by user</h3><button class="btn sec sm" id="fdx">Export CSV</button></div>
+   <p class="small muted" style="margin:4px 0 10px">A field day is a date on which the user saved at least one visit. Dots show the last 14 days, left to right, oldest first.</p>${table(fdHead,fdRows,{num:[1,2,3,4,5]})}</div>`;
+  $('#view').innerHTML=`<div class="grid g4" style="margin-bottom:16px">
+   <div class="kpi"><span>Total plots</span><b>${fmt(totalPlots)}</b></div><div class="kpi"><span>Plots visited</span><b>${fmt(visited)}</b></div><div class="kpi"><span>Empty (not visited)</span><b style="color:var(--bad)">${fmt(totalPlots-visited)}</b></div>
+   <div class="kpi"><span>Coverage</span><b>${pct(visited,totalPlots)}%</b></div><div class="kpi"><span>Plots today</span><b>${fmt(tp)}</b></div>
+   <div class="kpi"><span>Villages covered</span><b>${vills}</b></div><div class="kpi"><span>Survival rate</span><b>${pct(sv,sap)}%</b></div></div>
+   ${DEMO&&V.length<5?'<div class="card row"><div>Preview mode has no visits yet.</div><button class="btn sec sm" id="seed">Load sample visits</button></div>':''}
+   ${fdCard}
+   ${spCard}
+   ${spaCard}
+   <div class="cols"><div class="card"><h3>Plots visited per day \u00b7 last 14 days</h3><div class="vchart">${last.map((x,i)=>`<div><b>${per[i]||''}</b><i style="height:${per[i]/mx*100}%"></i><span>${x.slice(8)}</span></div>`).join('')}</div></div>
+   <div class="card"><h3>Today \u00b7 plots by user</h3>${[...tu].sort((a,b)=>b[1].size-a[1].size).map(([n,s])=>`<div class="hb"><span>${esc(n)}</span><div class="bar"><i style="width:${s.size/Math.max(...[...tu.values()].map(x=>x.size))*100}%"></i></div><b>${s.size}</b></div>`).join('')||'<p class="muted">No visits today</p>'}</div></div>
+   <div class="card"><div class="row" style="justify-content:space-between"><h3>Plots: total, visited and empty</h3><div class="row"><select id="cv_l" style="width:auto"><option value="t">Taluk</option><option value="g">Gram Panchayat</option><option value="v">Village</option></select><button class="btn sec sm" id="cvx">Export CSV</button></div></div><div id="cv_b" style="margin-top:10px"></div></div>`;
+  const sb=$('#seed');if(sb)sb.onclick=async()=>{demo.seed();await dash()};
+  cvRender();$('#cv_l').onchange=e=>{cvL=e.target.value;cvRender()};
+  const cvx=$('#cvx');if(cvx)cvx.onclick=()=>csv('plots_total_visited_empty_'+cvL+'_'+d,['Area','Total plots','Plots visited','Empty plots','Coverage %'],cvData.map(o=>[o.a,o.all.size,o.vis.size,o.all.size-o.vis.size,pct(o.vis.size,o.all.size)]));
+  spaRender();$('#spa_l').onchange=e=>{spaL=e.target.value;spaRender()};
+  const spx=$('#spx');if(spx)spx.onclick=()=>csv('species_survival_'+d,['Species','Total plots','Plots visited','Empty plots','Saplings planted','Saplings checked','Survived','Died','Survival %'],spAll.map(o=>[o.sp,o.lands.size,o.vis.size,o.lands.size-o.vis.size,o.sap,o.ssap,o.sv,o.ssap-o.sv,pct(o.sv,o.ssap)]));
+  const sax=$('#saax');if(sax)sax.onclick=()=>csv('species_by_area_'+spaL+'_'+d,['Area','Species','Total plots','Plots visited','Empty plots','Saplings planted','Saplings checked','Survived','Died','Survival %'],spaData.map(o=>[o.a,o.sp,o.lands.size,o.vis.size,o.lands.size-o.vis.size,o.sap,o.ssap,o.sv,o.ssap-o.sv,pct(o.sv,o.ssap)]));
+  const fx=$('#fdx');if(fx)fx.onclick=()=>csv('field_days_by_user_'+d,['User','Username','Field days','Days this month','Plots','Avg plots per day','Villages','Plots today','First visit','Last visit'],fd.map(r=>[r.o.nm,r.o.un,r.nd,r.md,r.np,r.nd?Math.round(r.np*10/r.nd)/10:0,r.nv,r.td,r.o.first,r.o.last]));
+}
+/* ================= ADMIN: SUPER REPORT ================= */
+const RF={from:'',to:'',user:'',taluk:''};
+async function superReport(){
+  $('#view').innerHTML='<div class="card">Loading\u2026</div>';await refreshVisits();
+  const dates=S.visits.map(v=>v[V_DATE]).sort();if(!RF.from)RF.from=dates[0]||todayStr();if(!RF.to)RF.to=todayStr();
+  const users=[...new Set(S.visits.map(v=>v[V_NAME]))].sort(),taluks=[...S.idx.tal.keys()].sort();
+  $('#view').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2>Super report</h2><div class="muted small">Who visited how many plots, per day, per village</div></div>
+   <div class="grid g4" style="margin-top:12px"><div><label>From</label><input type="date" id="f_from" value="${RF.from}"></div><div><label>To</label><input type="date" id="f_to" value="${RF.to}"></div>
+   <div><label>User</label><select id="f_user"><option value="">All users</option>${users.map(u=>`<option${u===RF.user?' selected':''}>${esc(u)}</option>`).join('')}</select></div>
+   <div><label>Taluk</label><select id="f_taluk"><option value="">All taluks</option>${taluks.map(u=>`<option${u===RF.taluk?' selected':''}>${esc(u)}</option>`).join('')}</select></div></div></div><div id="repBody"></div>`;
+  ['from','to','user','taluk'].forEach(k=>$('#f_'+k).onchange=e=>{RF[k]=e.target.value;repBody()});repBody();
+}
+function filt(){return S.visits.filter(v=>v[V_DATE]>=RF.from&&v[V_DATE]<=RF.to&&(!RF.user||v[V_NAME]===RF.user)&&(!RF.taluk||v[V_T]===RF.taluk))}
+function repBody(){
+  const V=filt(),ds=[...new Set(V.map(v=>v[V_DATE]))].sort(),us=[...new Set(V.map(v=>v[V_NAME]))].sort();
+  const cell=(u,d)=>new Set(V.filter(v=>v[V_NAME]===u&&v[V_DATE]===d).map(v=>v[V_LD])).size;
+  const mx=Math.max(1,...us.flatMap(u=>ds.map(d=>cell(u,d))));
+  const mtx=us.map(u=>{const c=ds.map(d=>cell(u,d));return{u,c,tot:new Set(V.filter(v=>v[V_NAME]===u).map(v=>v[V_LD])).size}});
+  // day-wise log: date \u00d7 user \u00d7 village
+  const log=new Map();V.forEach(v=>{const k=[v[V_DATE],v[V_NAME],v[V_VC]].join('|');let o=log.get(k);if(!o){o={d:v[V_DATE],u:v[V_NAME],t:v[V_T],gp:v[V_GP],vn:v[V_VN],l:new Set()};log.set(k,o)}o.l.add(v[V_LD])});
+  const logRows=[...log.values()].sort((a,b)=>b.d.localeCompare(a.d)||a.u.localeCompare(b.u));
+  const totPlots=new Set(V.map(v=>v[V_LD])).size;
+  $('#repBody').innerHTML=`<div class="grid g4" style="margin-bottom:16px"><div class="kpi"><span>Plots visited</span><b>${fmt(totPlots)}</b></div><div class="kpi"><span>Field users active</span><b>${us.length}</b></div><div class="kpi"><span>Villages</span><b>${new Set(V.map(v=>v[V_VC])).size}</b></div><div class="kpi"><span>Active days</span><b>${ds.length}</b></div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h3>Plots per user per day</h3><button class="btn sec sm" id="x1">Export CSV</button></div>
+  <div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>User</th>${ds.map(d=>`<th class="n">${d.slice(5)}</th>`).join('')}<th class="n">Total plots</th></tr></thead><tbody>
+  ${mtx.map(m=>`<tr><td><b>${esc(m.u)}</b></td>${m.c.map(c=>`<td class="heat" style="background:${c?`color-mix(in srgb,var(--pri) ${Math.round(12+c/mx*60)}%,transparent)`:'transparent'}">${c||''}</td>`).join('')}<td class="n"><b>${m.tot}</b></td></tr>`).join('')||`<tr><td class="muted">No visits in this range</td></tr>`}</tbody></table></div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h3>Day-wise village log</h3><button class="btn sec sm" id="x2">Export CSV</button></div>
+  ${table(['Date','User','Taluk','Gram Panchayat','Village','Plots','Land IDs'],logRows.map(o=>[o.d,esc(o.u),esc(o.t),esc(o.gp),esc(o.vn),o.l.size,esc([...o.l].join(', '))]),{num:[5],wrap:[6]})}</div>`;
+  $('#x1').onclick=()=>csv('plots_per_user_per_day',['User',...ds,'Total'],mtx.map(m=>[m.u,...m.c,m.tot]));
+  $('#x2').onclick=()=>csv('daywise_village_log',['Date','User','Taluk','GP','Village','Plots','LandIDs'],logRows.map(o=>[o.d,o.u,o.t,o.gp,o.vn,o.l.size,[...o.l].join(' ')]));
+}
+/* ================= ADMIN: VILLAGE REPORT ================= */
+const VS={taluk:'',q:'',key:'vn',dir:1};
+async function villageReport(){
+  $('#view').innerHTML='<div class="card">Loading\u2026</div>';await refreshVisits();
+  $('#view').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2>Village-level report</h2><button class="btn sec sm" id="vx">Export CSV</button></div>
+  <div class="grid g2" style="margin:12px 0"><div><label>Taluk</label><select id="v_t"><option value="">All taluks</option>${[...S.idx.tal.keys()].sort().map(t=>`<option${t===VS.taluk?' selected':''}>${esc(t)}</option>`).join('')}</select></div>
+  <div><label>Search village / GP</label><input id="v_q" value="${esc(VS.q)}" placeholder="Type to filter"></div></div><div id="vtab"></div><p class="small muted">Click a village to see each plot, who visited and survival.</p></div>`;
+  $('#v_t').onchange=e=>{VS.taluk=e.target.value;vt()};$('#v_q').oninput=e=>{VS.q=e.target.value;vt()};vt();
+}
+function vt(){
+  let R=villageRows(S.visits,VS.taluk).filter(v=>!VS.q||(v.vn+' '+v.gp).toLowerCase().includes(VS.q.toLowerCase()));
+  R.forEach(v=>{v.total=v.lands.size;v.visited=v.vis.size;v.cov=pct(v.visited,v.total);v.surv=pct(v.sv,v.svSap);v.by=[...v.users].join(', ')});
+  const cols=[['t','Taluk'],['gp','Gram Panchayat'],['vn','Village'],['total','Plots','n'],['visited','Visited','n'],['cov','Coverage'],['sap','Saplings','n'],['sv','Survived','n'],['surv','Survival %','n'],['by','Visited by'],['last','Last visit']];
+  R.sort((a,b)=>(a[VS.key]>b[VS.key]?1:a[VS.key]<b[VS.key]?-1:0)*VS.dir);
+  $('#vtab').innerHTML=`<div class="tbl-wrap"><table><thead><tr>${cols.map(c=>`<th class="${c[2]||''}" data-k="${c[0]}">${c[1]}${VS.key===c[0]?(VS.dir>0?' \u25b2':' \u25bc'):''}</th>`).join('')}</tr></thead><tbody>
+  ${R.map(v=>`<tr class="click" data-vc="${v.vc}"><td>${esc(v.t)}</td><td>${esc(v.gp)}</td><td><b>${esc(v.vn)}</b></td><td class="n">${v.total}</td><td class="n">${v.visited}</td>
+   <td><div class="row" style="gap:6px;flex-wrap:nowrap"><div class="bar" style="width:70px"><i style="width:${v.cov}%"></i></div><span class="small">${v.cov}%</span></div></td>
+   <td class="n">${fmt(v.sap)}</td><td class="n">${fmt(v.sv)}</td><td class="n">${v.svSap?v.surv+'%':'\u2013'}</td><td class="wrap">${esc(v.by)||'<span class="muted">\u2013</span>'}</td><td>${v.last||'\u2013'}</td></tr>`).join('')}</tbody></table></div>`;
+  document.querySelectorAll('#vtab th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;VS.dir=VS.key===k?-VS.dir:1;VS.key=k;vt()});
+  document.querySelectorAll('#vtab tr.click').forEach(tr=>tr.onclick=()=>villageDetail(Number(tr.dataset.vc)));
+  $('#vx').onclick=()=>csv('village_report',cols.map(c=>c[1]),R.map(v=>cols.map(c=>v[c[0]])));
+}
+function villageDetail(vc){
+  const rows=S.master.filter(r=>r[VC]===vc),P=plotStats(S.visits.filter(v=>v[V_VC]===vc)),seen=new Set(),out=[];
+  rows.forEach(r=>{const p=P.get(String(r[LD]));const s=p&&p.sp.get(r[SP]+'|'+r[SAP]);
+    out.push([r[DC],esc(r[HD]),r[LD],esc(r[SP]===0?'-':r[SP]),r[SAP],s&&s.sv!=null?s.sv:'',s&&s.sv!=null?s.sap-s.sv:'',s&&s.sv!=null&&s.sap?pct(s.sv,s.sap)+'%':'',p?'<span class="pill">Visited</span>':'<span class="pill warn">Pending</span>',p?esc([...p.users].join(', ')):'',p?[...p.dates].sort().join(', '):''])});
+  const m=$('#modalHost')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'modalHost'}));
+  m.innerHTML=`<div class="modal"><div class="in"><div class="row" style="justify-content:space-between"><h2>${esc(rows[0][VN])} \u00b7 ${esc(rows[0][GP])}</h2><button class="btn ghost sm" id="mc">Close</button></div>
+  <p class="muted small">${new Set(rows.map(r=>r[LD])).size} plots \u00b7 ${P.size} visited</p>${table(['Code','Head of household','Land ID','Species','Saplings','Survived','Died','Survival %','Status','Visited by','Date(s)'],out,{num:[4,5,6]})}</div></div>`;
+  $('#mc').onclick=()=>m.innerHTML='';m.firstChild.onclick=e=>{if(e.target===m.firstChild)m.innerHTML=''};
+}
+/* ================= ADMIN: MONTHLY REPORT (all users) ================= */
+const MO={m:''};
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const mLabel=m=>MN[Number(m.slice(5,7))-1]+' '+m.slice(0,4);
+async function monthly(){
+  $('#view').innerHTML='<div class="card">Loading...</div>';await refreshVisits();
+  const cur=todayStr().slice(0,7),months=[...new Set([cur,...S.visits.map(v=>String(v[V_DATE]).slice(0,7))])].sort();
+  if(!MO.m||!months.includes(MO.m))MO.m=cur;
+  $('#view').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2>Monthly report - all users</h2><button class="btn sec sm" id="mx1">Export CSV</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="mprev">&lsaquo; Prev</button><select id="m_sel" style="max-width:200px">${months.slice().reverse().map(m=>`<option value="${m}"${m===MO.m?' selected':''}>${mLabel(m)}</option>`).join('')}</select><button class="btn ghost sm" id="mnext">Next &rsaquo;</button></div></div><div id="monBody"></div>`;
+  const sel=$('#m_sel');sel.onchange=()=>{MO.m=sel.value;monBody(months)};
+  $('#mprev').onclick=()=>{const i=months.indexOf(MO.m);if(i>0){MO.m=months[i-1];sel.value=MO.m;monBody(months)}};
+  $('#mnext').onclick=()=>{const i=months.indexOf(MO.m);if(i<months.length-1){MO.m=months[i+1];sel.value=MO.m;monBody(months)}};
+  monBody(months);
+}
+function monBody(months){
+  const V=S.visits.filter(v=>String(v[V_DATE]).slice(0,7)===MO.m),users=[...new Set(S.visits.map(v=>v[V_NAME]))].sort();
+  const rows=users.map(u=>{
+    const a=V.filter(v=>v[V_NAME]===u),P=plotStats(a),days=new Set(a.map(v=>v[V_DATE]));
+    let sap=0,sv=0;P.forEach(p=>p.sp.forEach(x=>{if(x.sap>0&&x.sv!=null){sap+=x.sap;sv+=x.sv}}));
+    const perDay=[...days].map(d=>new Set(a.filter(v=>v[V_DATE]===d).map(v=>v[V_LD])).size),best=Math.max(0,...perDay);
+    return{u,plots:P.size,days:days.size,avg:days.size?Math.round(P.size*10/days.size)/10:0,best,vil:[...new Set(a.map(v=>v[V_VN]))],sap,sv,died:sap-sv,surv:pct(sv,sap),first:[...days].sort()[0]||'',last:[...days].sort().pop()||''};
+  }).filter(r=>r.plots);
+  rows.sort((a,b)=>b.plots-a.plots);
+  const T={plots:rows.reduce((x,r)=>x+r.plots,0),sap:rows.reduce((x,r)=>x+r.sap,0),sv:rows.reduce((x,r)=>x+r.sv,0),vil:new Set(V.map(v=>v[V_VC])).size,days:new Set(V.map(v=>v[V_DATE])).size};
+  const mx=Math.max(1,...rows.map(r=>r.plots));
+  // all months overview: plots per user per month
+  const cell=(u,m)=>new Set(S.visits.filter(v=>v[V_NAME]===u&&String(v[V_DATE]).slice(0,7)===m).map(v=>v[V_LD])).size;
+  const ms=months.filter(m=>S.visits.some(v=>String(v[V_DATE]).slice(0,7)===m)),ox=Math.max(1,...users.flatMap(u=>ms.map(m=>cell(u,m))));
+  $('#monBody').innerHTML=`<div class="grid g4" style="margin-bottom:16px"><div class="kpi"><span>Plots visited</span><b>${fmt(T.plots)}</b></div><div class="kpi"><span>Active users</span><b>${rows.length}</b></div>
+   <div class="kpi"><span>Villages</span><b>${T.vil}</b></div><div class="kpi"><span>Field days</span><b>${T.days}</b></div><div class="kpi"><span>Survival</span><b>${pct(T.sv,T.sap)}%</b></div><div class="kpi"><span>Died</span><b style="color:var(--bad)">${fmt(T.sap-T.sv)}</b></div></div>
+   <div class="card"><h3>${mLabel(MO.m)} - by user</h3><div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>User</th><th class="n">Plots</th><th></th><th class="n">Active days</th><th class="n">Avg plots/day</th><th class="n">Best day</th><th class="n">Planted</th><th class="n">Survived</th><th class="n">Died</th><th class="n">Survival %</th><th>First</th><th>Last</th><th>Villages</th></tr></thead><tbody>
+   ${rows.map(r=>`<tr><td><b>${esc(r.u)}</b></td><td class="n"><b>${r.plots}</b></td><td><div class="bar" style="width:80px"><i style="width:${r.plots/mx*100}%"></i></div></td><td class="n">${r.days}</td><td class="n">${r.avg}</td><td class="n">${r.best}</td><td class="n">${fmt(r.sap)}</td><td class="n">${fmt(r.sv)}</td><td class="n" style="color:var(--bad)">${fmt(r.died)}</td><td class="n">${r.sap?r.surv+'%':'-'}</td><td>${r.first.slice(5)}</td><td>${r.last.slice(5)}</td><td class="wrap">${esc(r.vil.join(', '))}</td></tr>`).join('')||'<tr><td colspan="13" class="muted">No visits in this month</td></tr>'}
+   ${rows.length?`<tr><td><b>Total</b></td><td class="n"><b>${T.plots}</b></td><td></td><td class="n">${T.days}</td><td></td><td></td><td class="n"><b>${fmt(T.sap)}</b></td><td class="n"><b>${fmt(T.sv)}</b></td><td class="n"><b>${fmt(T.sap-T.sv)}</b></td><td class="n"><b>${pct(T.sv,T.sap)}%</b></td><td colspan="3"></td></tr>`:''}</tbody></table></div></div>
+   <div class="card"><h3>All months - plots visited per user</h3><div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>User</th>${ms.map(m=>`<th class="n">${mLabel(m)}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>
+   ${users.map(u=>{const c=ms.map(m=>cell(u,m));return`<tr><td><b>${esc(u)}</b></td>${c.map(x=>`<td class="heat" style="background:${x?`color-mix(in srgb,var(--pri) ${Math.round(12+x/ox*60)}%,transparent)`:'transparent'}">${x||''}</td>`).join('')}<td class="n"><b>${new Set(S.visits.filter(v=>v[V_NAME]===u).map(v=>v[V_LD])).size}</b></td></tr>`}).join('')||'<tr><td class="muted">No data yet</td></tr>'}</tbody></table></div></div>`;
+  $('#mx1').onclick=()=>csv('monthly_report_'+MO.m,['User','Plots','Active days','Avg plots/day','Best day','Planted','Survived','Died','Survival %','First','Last','Villages'],rows.map(r=>[r.u,r.plots,r.days,r.avg,r.best,r.sap,r.sv,r.died,r.surv,r.first,r.last,r.vil.join('; ')]));
+}
+/* ================= FIELD USER: MY MONTHLY REPORT ================= */
+async function myMonthly(){
+  $('#view').innerHTML='<div class="card">Loading...</div>';await refreshVisits();
+  const cur=todayStr().slice(0,7),months=[...new Set([cur,...S.visits.map(v=>String(v[V_DATE]).slice(0,7))])].sort();
+  if(!MO.m||!months.includes(MO.m))MO.m=cur;
+  $('#view').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2>My monthly report</h2><button class="btn sec sm" id="mmx">Export CSV</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="mprev">&lsaquo; Prev</button><select id="m_sel" style="max-width:200px">${months.slice().reverse().map(m=>`<option value="${m}"${m===MO.m?' selected':''}>${mLabel(m)}</option>`).join('')}</select><button class="btn ghost sm" id="mnext">Next &rsaquo;</button></div></div><div id="mmBody"></div>`;
+  const sel=$('#m_sel');sel.onchange=()=>{MO.m=sel.value;mmBody(months)};
+  $('#mprev').onclick=()=>{const i=months.indexOf(MO.m);if(i>0){MO.m=months[i-1];sel.value=MO.m;mmBody(months)}};
+  $('#mnext').onclick=()=>{const i=months.indexOf(MO.m);if(i<months.length-1){MO.m=months[i+1];sel.value=MO.m;mmBody(months)}};
+  mmBody(months);
+}
+function sumSv(P){let sap=0,sv=0;P.forEach(p=>p.sp.forEach(x=>{if(x.sap>0&&x.sv!=null){sap+=x.sap;sv+=x.sv}}));return{sap,sv}}
+function mmBody(months){
+  const me=S.user.username,mine=S.visits.filter(v=>v[V_USER]===me),V=mine.filter(v=>String(v[V_DATE]).slice(0,7)===MO.m);
+  const P=plotStats(V),T=sumSv(P),ds=[...new Set(V.map(v=>v[V_DATE]))].sort();
+  const dayRows=ds.map(d=>{const a=V.filter(v=>v[V_DATE]===d),pp=plotStats(a),t=sumSv(pp);return{d,plots:pp.size,vil:[...new Set(a.map(v=>v[V_VN]))],sap:t.sap,sv:t.sv}});
+  const vmap=new Map();V.forEach(v=>{if(!vmap.has(v[V_VC]))vmap.set(v[V_VC],[]);vmap.get(v[V_VC]).push(v)});
+  const vilRows=[...vmap.values()].map(a=>{const pp=plotStats(a),t=sumSv(pp);return{vn:a[0][V_VN],gp:a[0][V_GP],plots:pp.size,days:new Set(a.map(v=>v[V_DATE])).size,sap:t.sap,sv:t.sv}}).sort((a,b)=>b.plots-a.plots);
+  const ms=months.filter(m=>mine.some(v=>String(v[V_DATE]).slice(0,7)===m)).reverse();
+  const monRows=ms.map(m=>{const a=mine.filter(v=>String(v[V_DATE]).slice(0,7)===m),pp=plotStats(a),t=sumSv(pp);return{m,plots:pp.size,days:new Set(a.map(v=>v[V_DATE])).size,vil:new Set(a.map(v=>v[V_VC])).size,sap:t.sap,sv:t.sv}});
+  const best=Math.max(0,...dayRows.map(r=>r.plots)),bar=(x,y)=>`<div class="row" style="gap:6px;flex-wrap:nowrap"><div class="bar" style="width:70px"><i style="width:${pct(x,y)}%"></i></div><span class="small">${y?pct(x,y)+'%':'-'}</span></div>`;
+  $('#mmBody').innerHTML=`<div class="grid g4" style="margin-bottom:16px"><div class="kpi"><span>Plots visited</span><b>${fmt(P.size)}</b></div><div class="kpi"><span>Active days</span><b>${ds.length}</b></div>
+   <div class="kpi"><span>Avg plots / day</span><b>${ds.length?Math.round(P.size*10/ds.length)/10:0}</b></div><div class="kpi"><span>Best day</span><b>${best}</b></div><div class="kpi"><span>Villages</span><b>${vmap.size}</b></div>
+   <div class="kpi"><span>Planted</span><b>${fmt(T.sap)}</b></div><div class="kpi"><span>Survived</span><b>${fmt(T.sv)}</b></div><div class="kpi"><span>Died</span><b style="color:var(--bad)">${fmt(T.sap-T.sv)}</b></div><div class="kpi"><span>Survival</span><b>${pct(T.sv,T.sap)}%</b></div></div>
+   <div class="card"><h3>${mLabel(MO.m)} - day by day</h3>${table(['Date','Plots','Villages','Planted','Survived','Died','Survival'],dayRows.map(r=>[r.d,r.plots,esc(r.vil.join(', ')),fmt(r.sap),fmt(r.sv),'<span style="color:var(--bad)">'+fmt(r.sap-r.sv)+'</span>',bar(r.sv,r.sap)]),{num:[1,3,4,5],wrap:[2]})}</div>
+   <div class="card"><h3>${mLabel(MO.m)} - village wise</h3>${table(['Village','Gram Panchayat','Plots','Days','Planted','Survived','Died','Survival'],vilRows.map(r=>[esc(r.vn),esc(r.gp),r.plots,r.days,fmt(r.sap),fmt(r.sv),'<span style="color:var(--bad)">'+fmt(r.sap-r.sv)+'</span>',bar(r.sv,r.sap)]),{num:[2,3,4,5,6]})}</div>
+   <div class="card"><h3>All my months</h3>${table(['Month','Plots','Active days','Villages','Planted','Survived','Died','Survival'],monRows.map(r=>[mLabel(r.m),r.plots,r.days,r.vil,fmt(r.sap),fmt(r.sv),'<span style="color:var(--bad)">'+fmt(r.sap-r.sv)+'</span>',bar(r.sv,r.sap)]),{num:[1,2,3,4,5,6]})}</div>`;
+  $('#mmx').onclick=()=>csv('my_monthly_'+MO.m,['Date','Plots','Villages','Planted','Survived','Died','Survival %'],dayRows.map(r=>[r.d,r.plots,r.vil.join('; '),r.sap,r.sv,r.sap-r.sv,pct(r.sv,r.sap)]));
+}
+/* ================= MAP, PLOT BOUNDARIES & GPS ACCURACY ================= */
+const MP={user:'',vc:'',from:'',to:'',acc:'',show:'all',col:'survival',shapes:true};
+let bigMap=null,bigLayer=null,PLOTS_P=null;
+function loadPlots(){
+  if(PLOTS_P)return PLOTS_P;
+  PLOTS_P=api('getPlots').then(rows=>{
+    const by=new Map();
+    (rows||[]).forEach(r=>{const ring=String(r[5]).split(';').map(x=>x.split(',').map(Number)).filter(p=>p.length===2&&isFinite(p[0])&&isFinite(p[1]));
+      if(ring.length<3)return;const o={land:Number(r[0]),acres:r[1],sno:r[2],planted:r[3],base:r[4],ring};
+      if(!by.has(o.land))by.set(o.land,[]);by.get(o.land).push(o)});
+    S.plotBy=by;return by}).catch(()=>{S.plotBy=new Map();return S.plotBy});
+  return PLOTS_P;
+}
+function pip(lat,lng,ring){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const yi=ring[i][0],xi=ring[i][1],yj=ring[j][0],xj=ring[j][1];if(((yi>lat)!==(yj>lat))&&(lng<(xj-xi)*(lat-yi)/(yj-yi)+xi))c=!c}return c}
+function segDist(lat,lng,a,b){const k=111320,cx=Math.cos(lat*Math.PI/180),px=lng*k*cx,py=lat*k,ax=a[1]*k*cx,ay=a[0]*k,bx=b[1]*k*cx,by=b[0]*k,dx=bx-ax,dy=by-ay;
+  let t=((px-ax)*dx+(py-ay)*dy)/((dx*dx+dy*dy)||1);t=Math.max(0,Math.min(1,t));return Math.hypot(px-(ax+t*dx),py-(ay+t*dy))}
+function plotCheck(land,lat,lng){
+  const parts=S.plotBy&&S.plotBy.get(Number(land));if(!parts||lat==null||lng==null)return null;let best=Infinity;
+  for(const p of parts){if(pip(lat,lng,p.ring))return{inside:true,dist:0};for(let i=0;i<p.ring.length-1;i++)best=Math.min(best,segDist(lat,lng,p.ring[i],p.ring[i+1]))}
+  return{inside:false,dist:Math.round(best)};
+}
+const OFFC={Raju:'#2f6fd0',Anji:'#e0752a',Mylar:'#8e44ad',Nagesh:'#16a085',Palaiah:'#d4a017',Unassigned:'#7f8c8d'};
+function plotInfo(p){const m=S.idx.lands.get(p.land);let sap=0,off='Unassigned';if(m){sap=m.reduce((x,r)=>x+N(r[SAP]),0);const mo=/\(([^)]+)\)/.exec(m[0][T]);if(mo)off=mo[1]}return{sap,off}}
+function shapeCol(p,v){
+  if(MP.col==='status'){const i=plotInfo(p),np=p.planted==='Not planted';return np?(i.sap>0?'#e53935':'#8a948a'):(i.sap>0?'#2f9e4f':'#8e44ad')}
+  if(MP.col==='officer')return OFFC[plotInfo(p).off]||'#7f8c8d';
+  return v?SVCOL(v):'#3b82f6';
+}
+function legendHtml(){
+  const L1=(c,t)=>`<span class="lg"><i style="background:${c}"></i>${t}</span>`;
+  const tail='<span class="small muted">Dot = GPS point, ring = accuracy, outline = plot shape</span>';
+  if(MP.col==='status')return L1('#2f9e4f','Planted')+L1('#8a948a','Not planted')+L1('#e53935','Check: KML not planted, Master has saplings')+L1('#8e44ad','Check: KML planted, Master has none')+tail;
+  if(MP.col==='officer')return Object.keys(OFFC).map(k=>L1(OFFC[k],k)).join('')+tail;
+  return L1('#2f9e4f','Survival 75%+')+L1('#e0a050','50-74%')+L1('#c0392b','Under 50%')+L1('#8a948a','Visited, no survival')+L1('#3b82f6','Not yet visited')+tail;
+}
+async function mapTab(){
+  $('#view').innerHTML='<div class="card">Loading...</div>';await Promise.all([refreshVisits(),loadPlots()]);
+  const adm=S.user.role==='admin',users=[...new Set(S.visits.map(v=>v[V_NAME]))].sort(),vils=[...new Map(S.master.map(r=>[r[VC],r[VN]])).entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1])));
+  $('#view').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2>${adm?'Map & GPS accuracy':'My map'}</h2><div class="row"><button class="btn sec sm" id="mpk">Export KML (Google Earth / My Maps)</button><button class="btn sec sm" id="mpx">Export CSV</button></div></div>
+  <div class="grid g4" style="margin-top:12px">${adm?`<div><label>User</label><select id="p_user"><option value="">All users</option>${users.map(u=>`<option${u===MP.user?' selected':''}>${esc(u)}</option>`).join('')}</select></div>`:''}
+  <div><label>Village</label><select id="p_vc"><option value="">All villages</option>${vils.map(([c,n])=>`<option value="${c}"${String(c)===String(MP.vc)?' selected':''}>${esc(n)}</option>`).join('')}</select></div>
+  <div><label>Plots shown</label><select id="p_show"><option value="all"${MP.show==='all'?' selected':''}>All plots</option><option value="visited"${MP.show==='visited'?' selected':''}>${adm?(MP.user?'Only this user\u2019s plots':'Only visited plots'):'Only my plots'}</option><option value="pending"${MP.show==='pending'?' selected':''}>Not yet visited</option></select></div>
+  <div><label>Plot shapes</label><select id="p_shapes"><option value="on">Show</option><option value="off"${MP.shapes?'':' selected'}>Hide</option></select></div>
+  <div><label>Shape colours</label><select id="p_col"><option value="survival">Survival</option><option value="status"${MP.col==='status'?' selected':''}>Planting status</option><option value="officer"${MP.col==='officer'?' selected':''}>Field officer</option></select></div>
+  <div><label>From</label><input type="date" id="p_from" value="${MP.from}"></div><div><label>To</label><input type="date" id="p_to" value="${MP.to}"></div>
+  <div><label>GPS check</label><select id="p_acc"><option value="">Any</option><option value="10"${MP.acc==='10'?' selected':''}>Good (10 m or better)</option><option value="30"${MP.acc==='30'?' selected':''}>Within 30 m</option><option value="bad"${MP.acc==='bad'?' selected':''}>Weak (over 30 m)</option><option value="out"${MP.acc==='out'?' selected':''}>Outside plot boundary</option><option value="none"${MP.acc==='none'?' selected':''}>No GPS</option></select></div></div>
+  <div id="legend" style="margin-top:12px"></div></div>
+  <div class="card"><div id="bigMap" class="mapbox"></div><div id="mapMsg" class="small muted" style="margin-top:8px"></div></div><div id="gpsStats"></div>`;
+  ['user','vc','show','from','to','acc','col','shapes'].forEach(k=>{const e=$('#p_'+k);if(e)e.onchange=()=>{MP[k]=k==='shapes'?e.value==='on':e.value;if(k==='user'){const o=document.querySelector('#p_show option[value=visited]');if(o)o.textContent=MP.user?'Only this user\u2019s plots':'Only visited plots'}mapBody()}});
+  if(bigMap){try{bigMap.remove()}catch(e){}bigMap=null}
+  mapBody();
+}
+function mapPoints(ignoreAcc){
+  const adm=S.user.role==='admin',seen=new Map(),all=[];
+  S.visits.slice().sort((a,b)=>String(a[1]).localeCompare(String(b[1]))).forEach(v=>{
+    if(adm&&MP.user&&v[V_NAME]!==MP.user)return;if(MP.vc&&String(v[V_VC])!==String(MP.vc))return;
+    if(MP.from&&v[V_DATE]<MP.from)return;if(MP.to&&v[V_DATE]>MP.to)return;
+    const k=v[V_USER]+'|'+v[V_DATE]+'|'+v[V_LD];
+    const lat=parseFloat(v[V_LAT]),lng=parseFloat(v[V_LNG]),ok=isFinite(lat)&&isFinite(lng)&&v[V_LAT]!=='';
+    const acc=v[V_ACC]===''||v[V_ACC]==null?null:Number(v[V_ACC]);
+    let o=seen.get(k);if(!o){o={land:v[V_LD],head:v[V_HD],vn:v[V_VN],user:v[V_NAME],date:v[V_DATE],lat:ok?lat:null,lng:ok?lng:null,acc,sap:0,sv:0,chk:false,pc:ok?plotCheck(v[V_LD],lat,lng):null};seen.set(k,o)}
+    if(v[V_SAP]>0&&v[V_SV]!==''){o.sap+=N(v[V_SAP]);o.sv+=N(v[V_SV]);o.chk=true}
+  });
+  seen.forEach(o=>{
+    const has=o.lat!=null&&o.acc!=null;
+    if(!ignoreAcc){
+      if(MP.acc==='10'&&!(has&&o.acc<=10))return;if(MP.acc==='30'&&!(has&&o.acc<=30))return;
+      if(MP.acc==='bad'&&!(has&&o.acc>30))return;if(MP.acc==='none'&&o.lat!=null)return;
+      if(MP.acc==='out'&&!(o.pc&&!o.pc.inside))return;
+    }
+    all.push(o)});
+  return all;
+}
+const SVCOL=p=>!p.chk?'#8a948a':pct(p.sv,p.sap)>=75?'#2f9e4f':pct(p.sv,p.sap)>=50?'#e0a050':'#c0392b';
+function plotScope(){ // plot parts in the current village scope
+  const lands=MP.vc?new Set(S.master.filter(r=>String(r[VC])===String(MP.vc)).map(r=>r[LD])):null,out=[];
+  if(S.plotBy)S.plotBy.forEach((parts,land)=>{if(!lands||lands.has(land))parts.forEach(p=>out.push(p))});return out;
+}
+function mapBody(){
+  const pts=mapPoints(false),withGps=pts.filter(p=>p.lat!=null),all=mapPoints(true);
+  const latest=new Map();all.forEach(p=>latest.set(Number(p.land),p));
+  let parts=plotScope();const noShapes=!S.plotBy||S.plotBy.size===0;
+  if(MP.show==='visited')parts=parts.filter(p=>latest.has(p.land));if(MP.show==='pending')parts=parts.filter(p=>!latest.has(p.land));
+  if(MP.acc&&S.plotBy&&S.plotBy.size){const ok=new Set(pts.map(p=>Number(p.land)));parts=parts.filter(p=>ok.has(p.land))}
+  if(!MP.shapes)parts=[];
+  const lg=$('#legend');if(lg)lg.innerHTML=legendHtml();
+  $('#mapMsg').textContent=(noShapes?'No plot shapes found: import Plots.xlsx into your Google Sheet as a tab named Plots, then reload. ':'')+`${withGps.length} GPS points, ${parts.length} plot shapes drawn (${new Set(parts.filter(p=>latest.has(p.land)).map(p=>p.land)).size} visited). ${pts.length-withGps.length} visits without GPS.`;
+  loadLeaflet().then(()=>{
+    if(!$('#bigMap'))return;if(!bigMap){bigMap=baseMap('bigMap');bigLayer=L.layerGroup().addTo(bigMap);bigMap.setView([14.68,77.6],9)}
+    bigLayer.clearLayers();const b=[],pb=[];
+    parts.forEach(p=>{const v=latest.get(p.land),m=S.idx.lands.get(p.land),c=shapeCol(p,v);p.ring.forEach(x=>pb.push(x));
+      L.polygon(p.ring,MP.col==='survival'?{color:c,weight:v?2:1.2,fillColor:c,fillOpacity:v?.22:.04}:{color:c,weight:1.5,fillColor:c,fillOpacity:.4}).addTo(bigLayer).bindPopup(
+       `<b>Land ${p.land}</b>${m?'<br>'+esc(m[0][HD])+'<br>'+esc(m[0][VN]):''}<br>${p.acres!=null?p.acres+' acres':''} ${p.sno?'&middot; S.No '+esc(p.sno):''}<br>${esc(p.planted)} &middot; baseline: ${esc(p.base)}<br>`+
+       (v?`Visited by ${esc(v.user)} on ${v.date}<br>${v.chk?'Survival '+pct(v.sv,v.sap)+'% &middot; died '+(v.sap-v.sv):'No survival entered'}<br>${v.pc?(v.pc.inside?'GPS inside plot':'GPS outside plot by '+v.pc.dist+' m'):''}`:'<span style="color:#3b82f6">Not yet visited</span>'))});
+    withGps.forEach(p=>{const ll=[p.lat,p.lng];b.push(ll);
+      if(p.acc!=null&&p.acc>0&&p.acc<500)L.circle(ll,{radius:p.acc,color:SVCOL(p),weight:1,fillOpacity:.08}).addTo(bigLayer);
+      L.circleMarker(ll,{radius:6,color:p.pc&&!p.pc.inside?'#000':'#fff',weight:p.pc&&!p.pc.inside?2:1.5,fillColor:SVCOL(p),fillOpacity:.95}).addTo(bigLayer)
+       .bindPopup(`<b>Land ${p.land}</b><br>${esc(p.head)}<br>${esc(p.vn)}<br>${esc(p.user)} &middot; ${p.date}<br>Accuracy: ${p.acc==null?'-':'&plusmn;'+p.acc+' m'}<br>${p.pc?(p.pc.inside?'Inside plot boundary':'<b>Outside plot by '+p.pc.dist+' m</b>'):'No boundary for this plot'}<br>${p.chk?'Survival '+pct(p.sv,p.sap)+'% &middot; died '+(p.sap-p.sv):'No survival entered'}`)});
+    bigMap.invalidateSize();const fit=b.length?b.concat(MP.vc?pb:[]):pb;if(fit.length)bigMap.fitBounds(L.latLngBounds(fit),{padding:[30,30],maxZoom:18})
+  }).catch(e=>{const m=$('#mapMsg');if(m)m.textContent=e.message+' Tables below still work.'});
+  const adm=S.user.role==='admin',base=all,g=base.filter(p=>p.lat!=null&&p.acc!=null),avg=a=>a.length?Math.round(a.reduce((x,p)=>x+p.acc,0)/a.length*10)/10:0;
+  const pcs=base.filter(p=>p.pc),inside=pcs.filter(p=>p.pc.inside).length;
+  const grp=new Map();base.forEach(p=>{if(!grp.has(p.user))grp.set(p.user,[]);grp.get(p.user).push(p)});
+  const rows=[...grp].sort().map(([u,a])=>{const w=a.filter(p=>p.lat!=null&&p.acc!=null),pp=a.filter(p=>p.pc);return['<b>'+esc(u)+'</b>','<b>'+new Set(a.map(p=>p.date)).size+'</b>',new Set(a.map(p=>String(p.land))).size,a.length,w.length,a.length-a.filter(p=>p.lat!=null).length,w.length?avg(w)+' m':'-',w.filter(p=>p.acc<=10).length,w.filter(p=>p.acc>10&&p.acc<=30).length,w.filter(p=>p.acc>30).length,pp.length?pct(pp.filter(p=>p.pc.inside).length,pp.length)+'%':'-']});
+  const bad=base.filter(p=>p.lat==null||p.acc==null||p.acc>30||(p.pc&&!p.pc.inside)).sort((a,b)=>((b.pc&&!b.pc.inside?1e6+b.pc.dist:(b.acc??999))-(a.pc&&!a.pc.inside?1e6+a.pc.dist:(a.acc??999)))).slice(0,60);
+  const mism=[];if(adm&&S.plotBy){S.plotBy.forEach((ps,land)=>{const m=S.idx.lands.get(land);if(!m||ps[0].planted!=='Not planted')return;const sap=m.reduce((x,r)=>x+N(r[SAP]),0);if(sap>0)mism.push([land,esc(m[0][HD]),esc(m[0][VN]),fmt(sap),esc(m.map(r=>r[SP]).filter(x=>x!==0).join(', '))])})}
+  $('#gpsStats').innerHTML=`<div class="grid g4" style="margin-bottom:16px"><div class="kpi"><span>Field days</span><b>${new Set(base.map(p=>p.date)).size}</b></div><div class="kpi"><span>Plot visits</span><b>${fmt(base.length)}</b></div><div class="kpi"><span>Average accuracy</span><b>${g.length?avg(g)+' m':'-'}</b></div>
+   <div class="kpi"><span>Good (10 m or better)</span><b>${pct(g.filter(p=>p.acc<=10).length,g.length)}%</b></div><div class="kpi"><span>Weak (over 30 m)</span><b style="color:var(--bad)">${pct(g.filter(p=>p.acc>30).length,g.length)}%</b></div>
+   <div class="kpi"><span>GPS inside plot</span><b>${pcs.length?pct(inside,pcs.length)+'%':'-'}</b></div><div class="kpi"><span>Outside plot</span><b style="color:var(--bad)">${fmt(pcs.length-inside)}</b></div><div class="kpi"><span>No GPS</span><b>${pct(base.length-base.filter(p=>p.lat!=null).length,base.length)}%</b></div></div>
+   ${adm?`<div class="card"><h3>GPS accuracy by user</h3>${table(['User','Field days','Plots','Plot visits','With accuracy','No GPS','Avg accuracy','Good','Fair','Weak','Inside plot %'],rows,{num:[1,2,3,4,5,7,8,9,10]})}</div>`:''}
+   <div class="card"><h3>Plots to re-check (outside boundary, weak accuracy or no GPS)</h3>${table(['Land ID','Household','Village','User','Date','Accuracy','Plot check'],bad.map(p=>[p.land,esc(p.head),esc(p.vn),esc(p.user),p.date,p.lat==null?'<span class="pill bad">No GPS</span>':'<span class="pill '+(p.acc>30?'bad':'warn')+'">&plusmn;'+p.acc+' m</span>',p.pc?(p.pc.inside?'<span class="pill">Inside</span>':'<span class="pill bad">Outside '+p.pc.dist+' m</span>'):'-']),{num:[0]})}<p class="small muted">Showing up to 60 plots, outside-boundary first, then weakest accuracy.</p></div>
+   ${adm&&mism.length?`<div class="card"><h3>Data check: KML says "Not planted" but Master has saplings (${mism.length})</h3>${table(['Land ID','Household','Village','Saplings in Master','Species'],mism,{num:[0,3]})}</div>`:''}`;
+  $('#mpx').onclick=()=>csv('plots_gps',['Land ID','Household','Village','User','Date','Latitude','Longitude','Accuracy m','Inside plot','Metres outside','Survival %'],pts.map(p=>[p.land,p.head,p.vn,p.user,p.date,p.lat??'',p.lng??'',p.acc??'',p.pc?(p.pc.inside?'Yes':'No'):'',p.pc&&!p.pc.inside?p.pc.dist:'',p.chk?pct(p.sv,p.sap):'']));
+  $('#mpk').onclick=()=>exportKml(parts,latest,withGps);
+}
+function exportKml(parts,latest,pts){
+  const E=h=>String(h).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),kc=h=>'ff'+h.slice(5,7)+h.slice(3,5)+h.slice(1,3),X=t=>String(t??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const styles=['#2f9e4f','#e0a050','#c0392b','#8a948a','#3b82f6'].map((c,i)=>`<Style id="s${i}"><LineStyle><color>${kc(c)}</color><width>2</width></LineStyle><PolyStyle><color>${i===4?'1a':'59'}${kc(c).slice(2)}</color></PolyStyle></Style>`).join('');
+  const sid=v=>!v?4:!v.chk?3:pct(v.sv,v.sap)>=75?0:pct(v.sv,v.sap)>=50?1:2;
+  const pm=parts.map(p=>{const v=latest.get(p.land),m=S.idx.lands.get(p.land),ring=p.ring.concat([p.ring[0]]).map(x=>x[1]+','+x[0]).join(' ');
+    return `<Placemark><name>${p.land} ${X(m?m[0][HD]:'')}</name><styleUrl>#s${sid(v)}</styleUrl><description>${E(`<b>Land ${p.land}</b><br>${X(m?m[0][VN]:'')}<br>${p.acres??''} acres<br>${X(p.planted)} / baseline ${X(p.base)}<br>${v?'Visited by '+X(v.user)+' on '+v.date+'<br>'+(v.chk?'Survival '+pct(v.sv,v.sap)+'%, died '+(v.sap-v.sv):'No survival entered')+'<br>GPS accuracy '+(v.acc==null?'-':v.acc+' m')+(v.pc?(v.pc.inside?', inside plot':', outside plot by '+v.pc.dist+' m'):''):'Not yet visited'}`)}</description><Polygon><outerBoundaryIs><LinearRing><coordinates>${ring}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`}).join('');
+  const pp=pts.map(p=>`<Placemark><name>GPS ${p.land}</name><description>${X(p.user)} ${p.date} accuracy ${p.acc??'-'} m</description><Point><coordinates>${p.lng},${p.lat}</coordinates></Point></Placemark>`).join('');
+  const kml=`${"<"+"?"}xml version="1.0" encoding="UTF-8"${"?"+">"}<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>FCF-ATP Trees plots</name>${styles}<Folder><name>Plot boundaries</name>${pm}</Folder><Folder><name>Visit GPS points</name>${pp}</Folder></Document></kml>`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([kml],{type:'application/vnd.google-earth.kml+xml'}));a.download='FCF-ATP_plots_'+todayStr()+'.kml';a.click();
+}
+/* ================= ADMIN: USERS ================= */
+async function users(){
+  await refreshVisits();const FD=new Map();S.visits.forEach(v=>{const o=FD.get(v[V_USER])||{d:new Set(),p:new Set(),l:''};o.d.add(v[V_DATE]);o.p.add(String(v[V_LD]));if(v[V_DATE]>o.l)o.l=v[V_DATE];FD.set(v[V_USER],o)});
+  const list=await api('listUsers'),taluks=[...new Set((window.__ALLT__||S.master.map(r=>r[T])))].sort();
+  const draw=l=>{$('#view').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2>Users</h2><button class="btn sm" id="nu">+ Add user</button></div>
+  <p class="muted small" style="margin:4px 0 12px">Create IDs and passwords here. They are stored in the <b>Users</b> sheet (passwords are saved as salted hashes). Leave \u201cTaluks\u201d empty to allow all taluks.</p>
+  ${table(['User ID','Name','Field days','Plots','Last visit','Role','Taluks','Status',''],l.map(u=>{const f=FD.get(u.username);return[esc(u.username),'<b>'+esc(u.name)+'</b>',f?'<b>'+f.d.size+'</b>':0,f?f.p.size:0,f?f.l:'-',u.role==='admin'?'<span class="pill">Admin</span>':'Field user',esc(u.taluks.join(', ')||'All'),u.active?'Active':'<span class="pill warn">Disabled</span>',`<button class="btn ghost sm" data-u="${esc(u.username)}">Edit</button>`]}),{wrap:[6],num:[2,3]})}</div>`;
+    $('#nu').onclick=()=>form();document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>form(l.find(u=>u.username===b.dataset.u)))};
+  const form=u=>{const m=$('#modalHost')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'modalHost'}));u=u||{role:'user',taluks:[],active:true};
+    m.innerHTML=`<div class="modal"><form class="in" style="max-width:520px" id="uf"><h2>${u.username?'Edit':'Add'} user</h2><div class="grid" style="margin-top:12px">
+    <div><label>User ID</label><input id="u_id" value="${esc(u.username||'')}" ${u.username?'readonly':''} required autocapitalize="none"></div>
+    <div><label>Full name</label><input id="u_nm" value="${esc(u.name||'')}" required></div>
+    <div><label>${u.username?'New password (leave blank to keep)':'Password'}</label><input id="u_pw" type="text" autocomplete="off" ${u.username?'':'required'} placeholder="min 6 characters"></div>
+    <div class="grid g2"><div><label>Role</label><select id="u_rl"><option value="user"${u.role==='user'?' selected':''}>Field user</option><option value="admin"${u.role==='admin'?' selected':''}>Admin</option></select></div>
+    <div><label>Status</label><select id="u_ac"><option value="1">Active</option><option value="0"${u.active===false?' selected':''}>Disabled</option></select></div></div>
+    <div><label>Assigned taluks (multi-select)</label><select id="u_tl" multiple size="6">${taluks.map(t=>`<option${(u.taluks||[]).includes(t)?' selected':''}>${esc(t)}</option>`).join('')}</select></div></div>
+    <div class="err" id="ue"></div><div class="row" style="margin-top:8px"><button class="btn">Save</button><button type="button" class="btn ghost" id="uc">Cancel</button></div></form></div>`;
+    $('#uc').onclick=()=>m.innerHTML='';
+    $('#uf').onsubmit=async e=>{e.preventDefault();try{const r=await api('saveUser',{username:$('#u_id').value,name:$('#u_nm').value,password:$('#u_pw').value,role:$('#u_rl').value,active:$('#u_ac').value==='1',taluks:[...$('#u_tl').selectedOptions].map(o=>o.value)});m.innerHTML='';draw(r);toast('User saved')}catch(x){$('#ue').textContent=x.message}}};
+  draw(list);
+}
+/* ================= PLOT DIARY ================= */
+const DI={q:'',land:''};
+async function plotDiary(){
+  $('#view').innerHTML='<div class="card">Loading...</div>';await refreshVisits();
+  $('#view').innerHTML=`<div class="card"><h2>Plot Diary</h2><p class="small muted" style="margin:4px 0 12px">Type a Land ID, farmer name or village to open the full visit history of a plot: every visit, species survival, height, girth, death reasons, GPS and remarks.</p>
+   <div class="row"><input id="di_q" style="flex:1;min-width:200px" placeholder="Land ID, farmer name or village" value="${esc(DI.q)}" autocomplete="off"><button class="btn" id="di_go">Open</button></div></div><div id="di_body"></div>`;
+  $('#di_q').oninput=e=>{DI.q=e.target.value;DI.land='';diaryBody()};
+  $('#di_q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();diaryOpenFirst()}};
+  $('#di_go').onclick=diaryOpenFirst;
+  diaryBody();
+}
+function diaryPlots(){
+  const L=new Map();
+  S.visits.forEach(v=>{const k=String(v[V_LD]);let p=L.get(k);if(!p){p={land:k,head:v[V_HD],vn:v[V_VN],gp:v[V_GP],n:new Set(),last:''};L.set(k,p)}p.n.add(v[V_DATE]+'|'+v[V_USER]+'|'+v[1]);if(v[V_DATE]>p.last)p.last=v[V_DATE]});
+  return [...L.values()].sort((a,b)=>b.last.localeCompare(a.last)||a.land.localeCompare(b.land));
+}
+function diaryOpenFirst(){
+  const q=DI.q.trim().toLowerCase();if(!q)return;
+  const m=diaryPlots().filter(p=>(p.land+' '+p.head+' '+p.vn+' '+p.gp).toLowerCase().includes(q));
+  const ex=m.find(p=>p.land.toLowerCase()===q);
+  if(ex||m.length===1){DI.land=(ex||m[0]).land;diaryBody()}else if(!m.length)toast('No visits found for that plot');
+}
+function diaryBody(){
+  const b=$('#di_body');if(!b)return;
+  if(DI.land)return diaryView(b);
+  const q=DI.q.trim().toLowerCase();let all=diaryPlots();
+  const m=(q?all.filter(p=>(p.land+' '+p.head+' '+p.vn+' '+p.gp).toLowerCase().includes(q)):all).slice(0,60);
+  b.innerHTML=`<div class="card"><h3>${q?'Matching plots':'Recently visited plots'}</h3>${m.length?`<div class="tbl-wrap"><table><thead><tr><th>Land ID</th><th>Farmer</th><th>Village</th><th class="n">Visits</th><th>Last visit</th><th></th></tr></thead><tbody>${m.map(p=>`<tr><td><b>${esc(p.land)}</b></td><td>${esc(p.head)}</td><td>${esc(p.vn)}</td><td class="n">${p.n.size}</td><td>${esc(p.last)}</td><td><button class="btn ghost sm" data-l="${esc(p.land)}">Open diary</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No visited plots found.</p>'}</div>`;
+  b.querySelectorAll('button[data-l]').forEach(x=>x.onclick=()=>{DI.land=x.dataset.l;diaryBody();window.scrollTo(0,0)});
+}
+function diaryView(b){
+  const land=DI.land,rows=S.visits.filter(v=>String(v[V_LD])===land).sort((a,b)=>(String(a[1])+a[V_SP]).localeCompare(String(b[1])+b[V_SP]));
+  const mr=(S.idx&&S.idx.lands.get(isNaN(land)?land:Number(land)))||(S.idx&&S.idx.lands.get(land))||[];
+  const m0=mr[0],r0=rows[0]||[];
+  const head=(m0?m0[HD]:r0[V_HD])||'',vn=(m0?m0[VN]:r0[V_VN])||'',gp=(m0?m0[GP]:r0[V_GP])||'',tk=(m0?m0[T]:r0[V_T])||'';
+  // group rows into visits
+  const G=new Map();rows.forEach(v=>{const k=v[V_DATE]+'|'+v[V_USER]+'|'+v[1];if(!G.has(k))G.set(k,{date:v[V_DATE],ts:String(v[1]||''),by:v[V_NAME]||v[V_USER],lat:v[15],lng:v[16],acc:v[V_ACC],rm:v[17]||'',sp:[]});G.get(k).sp.push(v)});
+  const vis=[...G.values()].sort((a,b)=>(a.date+a.ts).localeCompare(b.date+b.ts));
+  const prev={};  // key species|saplings -> survived at previous visit
+  vis.forEach(g=>{g.sp.forEach(v=>{const k=v[V_SP]+'|'+v[V_SAP];v._d=prev[k]==null?null:N(v[V_SV])-prev[k];prev[k]=N(v[V_SV])})});
+  const last=vis[vis.length-1],lastSp=last?last.sp:[];
+  const tot=lastSp.reduce((x,v)=>x+N(v[V_SAP]),0),sv=lastSp.reduce((x,v)=>x+N(v[V_SV]),0);
+  const planted=mr.map(r=>esc(r[SP])+' <b>'+fmt(r[SAP])+'</b>').join(' &middot; ');
+  const days=new Set(vis.map(g=>g.date)).size;
+  const sc=p=>p>=80?'var(--pri)':p>=60?'#b7791f':'#b3261e';
+  const tl=vis.slice().reverse().map((g,ix)=>{
+    const sp=g.sp.map(v=>{const p=pct(N(v[V_SV]),N(v[V_SAP])),d=v._d,dd=d==null?'':(d===0?'no change':(d>0?'+':'')+d+' since last visit');
+      return `<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="row" style="justify-content:space-between"><b>${esc(v[V_SP])}</b><span style="font-weight:700;color:${sc(p)}">${p}% survived</span></div>
+      <div class="small muted">Planted ${fmt(v[V_SAP])} &middot; Survived ${fmt(v[V_SV])} &middot; Died ${fmt(N(v[V_SAP])-N(v[V_SV]))}${dd?' &middot; '+dd:''}</div>
+      ${(v[19]!==''&&v[19]!=null)||(v[20]!==''&&v[20]!=null)?`<div class="small" style="margin-top:3px">Height <b>${v[19]===''||v[19]==null?'-':esc(v[19])+' cm'}</b> &middot; Girth <b>${v[20]===''||v[20]==null?'-':esc(v[20])+' cm'}</b></div>`:''}
+      ${v[21]?`<div class="small" style="margin-top:3px">Death reason: <b>${esc(v[21])}</b></div>`:''}</div>`}).join('');
+    const gps=g.lat!==''&&g.lat!=null&&g.lat!==0?`<a href="https://www.google.com/maps?q=${esc(g.lat)},${esc(g.lng)}" target="_blank" rel="noopener">${Number(g.lat).toFixed(5)}, ${Number(g.lng).toFixed(5)}</a>${g.acc?' (\u00b1'+esc(Math.round(N(g.acc)))+' m)':''}`:'<span class="muted">No GPS</span>';
+    return `<div style="display:flex;gap:12px"><div style="display:flex;flex-direction:column;align-items:center"><span style="width:14px;height:14px;border-radius:50%;background:var(--pri);flex:none;margin-top:4px"></span><span style="flex:1;width:2px;background:var(--line)"></span></div>
+     <div class="card" style="flex:1;min-width:0;margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(g.date)}</h3><span class="pill">Visit ${vis.length-ix}</span></div>
+     <div class="small muted" style="margin:2px 0 6px">${esc(g.ts.slice(11,16))?esc(g.ts.slice(11,16))+' &middot; ':''}by ${esc(g.by)} &middot; ${gps}</div>${sp}
+     ${g.rm?`<div style="margin-top:8px;padding:8px 10px;background:var(--pri2);border-radius:10px"><span class="small muted">Remarks</span><br>${esc(g.rm)}</div>`:''}</div></div>`}).join('');
+  b.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><button class="btn ghost sm" id="di_back">&larr; All plots</button><button class="btn sec sm" id="di_x">Export CSV</button></div>
+   <h2 style="margin-top:10px">Land ID ${esc(land)}</h2><div>${esc(head)}</div><div class="small muted">${esc(vn)} &middot; ${esc(gp)} &middot; ${esc(tk)}</div>
+   ${planted?`<div class="small" style="margin-top:6px">Planted: ${planted}</div>`:''}
+   <div class="grid g4" style="margin-top:12px"><div class="kpi"><span>Visits</span><b>${vis.length}</b></div><div class="kpi"><span>Visit days</span><b>${days}</b></div><div class="kpi"><span>Last visit</span><b style="font-size:18px">${last?esc(last.date):'-'}</b></div><div class="kpi"><span>Latest survival</span><b style="color:${sc(pct(sv,tot))}">${last?pct(sv,tot)+'%':'-'}</b></div></div></div>
+   ${vis.length?tl:'<div class="card muted">No visits recorded for this plot yet.</div>'}`;
+  $('#di_back').onclick=()=>{DI.land='';DI.q='';const q=$('#di_q');if(q)q.value='';diaryBody();window.scrollTo(0,0)};
+  $('#di_x').onclick=()=>csv('plot_diary_'+land,['Land ID','Date','Time','Visited by','Farmer','Village','Species','Saplings planted','Survived','Died','Survival %','Height (cms)','Girth (cms)','Tree death reason','Latitude','Longitude','GPS accuracy (m)','Remarks'],rows.map(v=>[land,v[V_DATE],String(v[1]||'').slice(11,16),v[V_NAME],head,vn,v[V_SP],v[V_SAP],v[V_SV],N(v[V_SAP])-N(v[V_SV]),pct(N(v[V_SV]),N(v[V_SAP])),v[19],v[20],v[21],v[15],v[16],v[18],v[17]]));
+}
+/* ================= change password ================= */
+function password(){
+  $('#view').innerHTML=`<div class="card" style="max-width:420px"><h2>Change password</h2><form id="pf" style="margin-top:12px"><label>Current password</label><input type="password" id="p0" required><div style="height:10px"></div><label>New password</label><input type="password" id="p1" required minlength="6"><div class="err" id="pe"></div><button class="btn">Update</button></form></div>`;
+  if(BIO_OK){const on=bioList().some(x=>x.u===S.user.username);const c=document.createElement('div');c.className='card';c.style.cssText='max-width:420px;margin-top:14px';c.innerHTML=`<h2>Fingerprint sign-in</h2><p class="small muted" style="margin:6px 0 12px">${on?'Fingerprint sign-in is ON for this phone.':'Use your fingerprint instead of typing the password on this phone.'}</p><button class="btn ${on?'sec':''}" id="bio_b">${on?'Turn off':'Turn on fingerprint sign-in'}</button><div class="err" id="bio_e"></div>`;$('#view').appendChild(c);$('#bio_b').onclick=async()=>{try{if(on){await bioOff();toast('Fingerprint sign-in is off')}else{await bioEnroll();try{localStorage.removeItem('fcf_bio_no_'+S.user.username)}catch(x){}toast('Fingerprint sign-in is on')}password()}catch(x){$('#bio_e').textContent=(x&&x.message)||String(x)}}}
+  $('#pf').onsubmit=async e=>{e.preventDefault();try{await api('changePassword',$('#p0').value,$('#p1').value);toast('Password updated');$('#pf').reset()}catch(x){$('#pe').textContent=x.message}};
+}
+window.__alive=true;
+(async()=>{await hashLoad();const sv=sessLoad();if(sv){TOKEN=sv.t;S.user=sv.u;boot()}else if(rtGet()&&!DEMO){$('#app').innerHTML='<div class="login"><div>Signing in\u2026</div></div>';autoResume().then(ok=>ok?boot():showLogin())}else showLogin()})();
+
+</script>
+<script>
+if(window.FCF_API&&window.FCF_API.indexOf('https://')===0&&window.FCF_API.indexOf('PASTE')<0){var s=document.createElement('script');s.text=document.getElementById('appsrc').textContent;document.body.appendChild(s);setTimeout(function(){if(!window.__alive)__bar('The app did not start.')},3000)}
+</script>
+</body></html>
