@@ -164,7 +164,7 @@ const demo={
   login(u,p){const x=this.users().find(y=>y.username===String(u).trim().toLowerCase()&&y.password===p&&y.active);if(!x)throw new Error('Invalid username or password');TOKEN=x.username;const{password,...pub}=x;return{token:x.username,user:pub}},
   logout(){return true},
   me(){return this.users().find(y=>y.username===TOKEN)},
-  getMaster(t){const m=this.me();return window.__MASTER__.filter(r=>m.role==='admin'||!m.taluks.length||m.taluks.includes(r[0]))},
+  getMaster(t){const m=this.me();return window.__MASTER__.filter(r=>m.role==='admin'||(!m.taluks.length&&!(m.villages||[]).length)||m.taluks.includes(r[0])||(m.villages||[]).includes(String(r[2])))},
   getVisits(t,f,to){const m=this.me();return store.get('v',[]).filter(r=>(m.role==='admin'||r[3]===m.username)&&(!f||r[2]>=f)&&(!to||r[2]<=to))},
   saveVisit(t,p){const m=this.me(),v=store.get('v',[]),d=todayStr(),rows=window.__MASTER__.filter(r=>String(r[6])===String(p.landId));
     if(!rows.length)throw new Error('Land ID not found');
@@ -207,10 +207,11 @@ function bioList(){try{return JSON.parse(localStorage.getItem(BIOK)||'[]')}catch
 function bioSave(l){try{localStorage.setItem(BIOK,JSON.stringify(l))}catch(e){}}
 const b64=u=>btoa(String.fromCharCode.apply(null,new Uint8Array(u))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+function phoneLabel(){const u=navigator.userAgent||'';const m=u.match(/Android[^;)]*;\s*([^;)]+?)(?:\sBuild|\)|;)/);const n=m?m[1].trim():(/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Windows/.test(u)?'Windows PC':/Mac/.test(u)?'Mac':'Phone');const b=/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Browser';return n+' - '+b}
 async function bioEnroll(){
   const u=S.user;
   const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'FCF-ATP Trees'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:u.username,displayName:u.name||u.username},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
-  const rt=await api('deviceToken');
+  const rt=await api('deviceToken',phoneLabel());
   bioSave(bioList().filter(x=>x.u!==u.username).concat([{u:u.username,n:u.name||u.username,cid:b64(cred.rawId),rt}]));
 }
 async function bioOff(){const e=bioList().find(x=>x.u===S.user.username);bioSave(bioList().filter(x=>x.u!==S.user.username));if(e){try{await api('revokeDevice',e.rt)}catch(x){}}}
@@ -225,22 +226,23 @@ async function bioOffer(){
   let no=false;try{no=localStorage.getItem('fcf_bio_no_'+S.user.username)==='1'}catch(e){}
   if(no)return;
   if(confirm('Turn on fingerprint sign-in on this phone for '+(S.user.name||S.user.username)+'?\n\nNext time you can sign in with your fingerprint instead of typing the password.')){
-    try{await bioEnroll();toast('Fingerprint sign-in is on')}catch(e){alert('Fingerprint could not be set up: '+(e&&e.message||e))}
+    try{await bioEnroll();toast('Fingerprint sign-in is on')}catch(e){alert((e&&e.name==='NotAllowedError')?'Fingerprint set-up was cancelled.':'Fingerprint could not be set up: '+(e&&e.message||e))}
   }else{try{localStorage.setItem('fcf_bio_no_'+S.user.username,'1')}catch(e){}}
 }
 function showLogin(msg){
   window.__alive=true;
+  const ONLYBIO=BIO_OK&&bioList().length>0&&!/[?&]password=1/.test(location.search);
   $('#app').innerHTML=`<div class="login"><form class="box" id="lf"><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%"><path d="M32 2C18.500 2 9 11.500 9 23.500c0 14.500 16 24.500 23 32 7-7.500 23-17.500 23-32C55 11.500 45.500 2 32 2z" fill="#1f5a35"/><circle cx="32" cy="15.500" r="8.500" fill="#9bdc9f"/><circle cx="23" cy="23" r="7.500" fill="#5fb36e"/><circle cx="41" cy="23" r="7.500" fill="#5fb36e"/><circle cx="32" cy="24" r="7" fill="#7fcf8a"/><path d="M30.200 28h3.600l.8 14h-5.200z" fill="#f2b13c"/><path d="M32 41l-7 7M32 41l7 7M32 41v10" stroke="#f2b13c" stroke-width="2.200" stroke-linecap="round" fill="none"/><circle cx="32" cy="58.500" r="2.800" fill="#f2b13c"/></svg></div><h1>FCF-ATP Trees</h1><div class="sub" style="margin:2px 0 0;font-weight:600;color:var(--acc);letter-spacing:.12em;font-size:11px">VALIDATION SURVEY</div>
-  <p class="sub">Sign in with the user ID and password given by your admin.</p>${BIO_OK&&bioList().length?`<div style="margin:0 0 14px">${bioList().map(e=>`<button class="btn" type="button" data-bio="${esc(e.u)}" style="width:100%;margin-bottom:8px">&#9757; Sign in with fingerprint \u00b7 ${esc(e.n)}</button>`).join('')}<div class="small muted" style="text-align:center">or use your password</div></div>`:''}
-  <label>User ID</label><input id="lu" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+  <p class="sub">${ONLYBIO?'Touch your fingerprint to sign in.':'Sign in with the user ID and password given by your admin.'}</p>${BIO_OK&&bioList().length?`<div style="margin:0 0 14px">${bioList().map(e=>`<button class="btn" type="button" data-bio="${esc(e.u)}" style="width:100%;margin-bottom:8px">&#9757; Sign in with fingerprint \u00b7 ${esc(e.n)}</button>`).join('')}</div>`:''}
+  <div id="lcreds"${ONLYBIO?' style="display:none"':''}><label>User ID</label><input id="lu" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
   <div style="height:12px"></div><label>Password</label><input id="lp" name="password" type="password" autocomplete="current-password" required>
-  <div class="err" id="le">${esc(msg||'')}</div><button class="btn" type="submit" style="width:100%;margin-top:16px">Sign in</button><p class="small muted" style="margin-top:12px">${DEMO||HOSTED?'':(LSOK?'Stay-signed-in memory: browser storage.':'Stay-signed-in memory: web address. After signing in, bookmark or add this page to your home screen.')}</p>${window.PasswordCredential?'<button class="btn sec" type="button" id="lsaved" style="width:100%;margin-top:10px">Use saved login (fingerprint / face)</button><p class="small muted" style="margin-top:8px">After your first sign-in, allow the browser to save the password. Next time tap the button above and confirm with your fingerprint. Several users can save their own logins on the same phone.</p>':''}
+  </div><div class="err" id="le">${esc(msg||'')}</div><button class="btn" type="submit" id="lsub" style="width:100%;margin-top:16px${ONLYBIO?';display:none':''}">Sign in</button><p class="small muted" style="margin-top:12px">${DEMO||HOSTED?'':(LSOK?'Stay-signed-in memory: browser storage.':'Stay-signed-in memory: web address. After signing in, bookmark or add this page to your home screen.')}</p>${window.PasswordCredential&&!HOSTED?'<button class="btn sec" type="button" id="lsaved" style="width:100%;margin-top:10px">Use saved login (fingerprint / face)</button><p class="small muted" style="margin-top:8px">After your first sign-in, allow the browser to save the password. Next time tap the button above and confirm with your fingerprint. Several users can save their own logins on the same phone.</p>':''}
   ${DEMO?'<p class="small muted" style="margin-top:14px">Preview mode \u00b7 admin / admin123 \u00b7 raju / raju123 \u00b7 anji / anji123</p>':''}</form></div>`;
   const doLogin=async()=>{$('#le').textContent='';const u=$('#lu').value.trim(),p=$('#lp').value;try{const r=await api('login',u,p,true);TOKEN=r.token;S.user=r.user;if(r.rt)rtSet(r.rt);else rtSet('');sessSave({tab:''});try{await bioOffer()}catch(e){}
       try{if(window.PasswordCredential&&navigator.credentials)await navigator.credentials.store(new PasswordCredential({id:u,password:p,name:r.user.name||u}))}catch(e){}
       await boot()}catch(x){$('#le').textContent=x.message}};
   $('#lf').onsubmit=e=>{e.preventDefault();doLogin()};
-  document.querySelectorAll('[data-bio]').forEach(b=>b.onclick=async()=>{$('#le').textContent='';try{await bioSignIn(b.dataset.bio);await boot()}catch(x){$('#le').textContent=(x&&x.name==='NotAllowedError')?'Fingerprint was cancelled or not recognised. Try again or use the password.':(x&&x.message||String(x))}});
+  document.querySelectorAll('[data-bio]').forEach(b=>b.onclick=async()=>{$('#le').textContent='';try{await bioSignIn(b.dataset.bio);await boot()}catch(x){$('#le').textContent=(x&&x.name==='NotAllowedError')?'Fingerprint was cancelled or not recognised. Try again or use the password.':(x&&x.message||String(x));if(!bioList().length)showLogin($('#le').textContent)}});
   const sb=$('#lsaved');if(sb)sb.onclick=async()=>{try{const c=await navigator.credentials.get({password:true,mediation:'required'});if(c&&c.password){$('#lu').value=c.id;$('#lp').value=c.password;doLogin()}else $('#le').textContent='No saved login found. Sign in once and allow the browser to save the password.'}catch(e){$('#le').textContent='Saved logins are not available here. Tap the User ID box and choose a saved login from the keyboard bar instead.'}};
 }
 async function boot(){
@@ -793,22 +795,36 @@ function exportKml(parts,latest,pts){
 /* ================= ADMIN: USERS ================= */
 async function users(){
   await refreshVisits();const FD=new Map();S.visits.forEach(v=>{const o=FD.get(v[V_USER])||{d:new Set(),p:new Set(),l:''};o.d.add(v[V_DATE]);o.p.add(String(v[V_LD]));if(v[V_DATE]>o.l)o.l=v[V_DATE];FD.set(v[V_USER],o)});
-  const list=await api('listUsers'),taluks=[...new Set((window.__ALLT__||S.master.map(r=>r[T])))].sort();
+  const list=await api('listUsers'),VL=(()=>{const m=new Map();S.master.forEach(r=>{const k=String(r[2]);if(!m.has(k))m.set(k,{c:k,n:r[3],t:r[0],g:r[1]})});return[...m.values()].sort((a,b)=>(a.t+a.g+a.n).localeCompare(b.t+b.g+b.n))})(),taluks=[...new Set((window.__ALLT__||S.master.map(r=>r[T])))].sort();
   const draw=l=>{$('#view').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2>Users</h2><button class="btn sm" id="nu">+ Add user</button></div>
-  <p class="muted small" style="margin:4px 0 12px">Create IDs and passwords here. They are stored in the <b>Users</b> sheet (passwords are saved as salted hashes). Leave \u201cTaluks\u201d empty to allow all taluks.</p>
-  ${table(['User ID','Name','Field days','Plots','Last visit','Role','Taluks','Status',''],l.map(u=>{const f=FD.get(u.username);return[esc(u.username),'<b>'+esc(u.name)+'</b>',f?'<b>'+f.d.size+'</b>':0,f?f.p.size:0,f?f.l:'-',u.role==='admin'?'<span class="pill">Admin</span>':'Field user',esc(u.taluks.join(', ')||'All'),u.active?'Active':'<span class="pill warn">Disabled</span>',`<button class="btn ghost sm" data-u="${esc(u.username)}">Edit</button>`]}),{wrap:[6],num:[2,3]})}</div>`;
-    $('#nu').onclick=()=>form();document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>form(l.find(u=>u.username===b.dataset.u)))};
-  const form=u=>{const m=$('#modalHost')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'modalHost'}));u=u||{role:'user',taluks:[],active:true};
+  <p class="muted small" style="margin:4px 0 12px">Create IDs and passwords here. They are stored in the <b>Users</b> sheet (passwords are saved as salted hashes). Leave both \u201cTaluks\u201d and \u201cVillages\u201d empty to allow everything. You can pick whole taluks, individual villages, or both.</p>
+  ${table(['User ID','Name','Field days','Plots','Last visit','Role','Taluks','Villages','Status',''],l.map(u=>{const f=FD.get(u.username);return[esc(u.username),'<b>'+esc(u.name)+'</b>',f?'<b>'+f.d.size+'</b>':0,f?f.p.size:0,f?f.l:'-',u.role==='admin'?'<span class="pill">Admin</span>':'Field user',esc(u.taluks.join(', ')||((u.villages||[]).length?'-':'All')),(u.villages||[]).length?'<b>'+u.villages.length+'</b> <span class="small muted">'+esc(u.villages.slice(0,3).map(c=>{const v=VL.find(x=>x.c===c);return v?v.n:c}).join(', ')+(u.villages.length>3?' +'+(u.villages.length-3)+' more':''))+'</span>':'-',u.active?'Active':'<span class="pill warn">Disabled</span>',`<button class="btn ghost sm" data-u="${esc(u.username)}">Edit</button>`]}),{wrap:[6,7],num:[2,3]})}</div>`;
+    $('#nu').onclick=()=>form();document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>form(l.find(u=>u.username===b.dataset.u)));
+    if(HOSTED)phones(l)};
+  const phones=async l=>{let D;try{D=await api('listDevices')}catch(e){return}
+    const by=new Map();D.devices.forEach(x=>by.set(x.u,x));
+    const rows=l.filter(u=>u.active).map(u=>{const d=by.get(u.username),al=D.allow[u.username];
+      return[esc(u.username)+'<div class="small muted">'+esc(u.name)+'</div>',d?esc(d.l||'Phone'):'<span class="muted">Not set up</span>',d&&d.c?esc(new Date(d.c).toLocaleDateString()):'-',al?'<span class="pill">New phone allowed until '+esc(new Date(al).toLocaleString())+'</span>':'-',d?`<button class="btn ghost sm" data-rm="${esc(u.username)}">Remove phone</button> <button class="btn sm" data-al="${esc(u.username)}">Allow new phone</button>`:'']});
+    const c=document.createElement('div');c.className='card';c.style.marginTop='14px';
+    c.innerHTML=`<h3>Fingerprint phones</h3><p class="small muted" style="margin:4px 0 10px">Each user has one fingerprint phone. If a phone is lost or changed, only you can move it: <b>Remove phone</b> switches that phone off at once. <b>Allow new phone</b> lets the user set up fingerprint on a new phone within 24 hours, and the old phone stops working when they do.</p>${table(['User','Phone','Set up on','Status',''],rows,{wrap:[4]})}`;
+    $('#view').appendChild(c);
+    c.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Switch off the fingerprint phone of '+b.dataset.rm+'?'))return;try{await api('removePhone',b.dataset.rm);toast('Phone removed');draw(l)}catch(e){alert(e.message)}});
+    c.querySelectorAll('[data-al]').forEach(b=>b.onclick=async()=>{try{await api('allowPhone',b.dataset.al);toast('New phone allowed for 24 hours');draw(l)}catch(e){alert(e.message)}});};
+
+  const form=u=>{const m=$('#modalHost')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'modalHost'}));u=u||{role:'user',taluks:[],villages:[],active:true};const VS=new Set((u.villages||[]).map(String));
     m.innerHTML=`<div class="modal"><form class="in" style="max-width:520px" id="uf"><h2>${u.username?'Edit':'Add'} user</h2><div class="grid" style="margin-top:12px">
     <div><label>User ID</label><input id="u_id" value="${esc(u.username||'')}" ${u.username?'readonly':''} required autocapitalize="none"></div>
     <div><label>Full name</label><input id="u_nm" value="${esc(u.name||'')}" required></div>
     <div><label>${u.username?'New password (leave blank to keep)':'Password'}</label><input id="u_pw" type="text" autocomplete="off" ${u.username?'':'required'} placeholder="min 6 characters"></div>
     <div class="grid g2"><div><label>Role</label><select id="u_rl"><option value="user"${u.role==='user'?' selected':''}>Field user</option><option value="admin"${u.role==='admin'?' selected':''}>Admin</option></select></div>
     <div><label>Status</label><select id="u_ac"><option value="1">Active</option><option value="0"${u.active===false?' selected':''}>Disabled</option></select></div></div>
-    <div><label>Assigned taluks (multi-select)</label><select id="u_tl" multiple size="6">${taluks.map(t=>`<option${(u.taluks||[]).includes(t)?' selected':''}>${esc(t)}</option>`).join('')}</select></div></div>
+    <div><label>Assigned taluks (multi-select)</label><select id="u_tl" multiple size="6">${taluks.map(t=>`<option${(u.taluks||[]).includes(t)?' selected':''}>${esc(t)}</option>`).join('')}</select></div>
+    <div><label>Assigned villages (tick individual villages) <span class="muted small" id="u_vc"></span></label><input id="u_vf" placeholder="Search village, panchayat or taluk" autocomplete="off" style="margin-bottom:6px"><div id="u_vl" style="max-height:220px;overflow:auto;border:1px solid var(--line,#ddd);border-radius:8px;padding:6px"></div></div></div>
     <div class="err" id="ue"></div><div class="row" style="margin-top:8px"><button class="btn">Save</button><button type="button" class="btn ghost" id="uc">Cancel</button></div></form></div>`;
+    const vdraw=()=>{const q=$('#u_vf').value.trim().toLowerCase();$('#u_vl').innerHTML=VL.filter(v=>VS.has(v.c)||!q||(v.n+' '+v.g+' '+v.t+' '+v.c).toLowerCase().includes(q)).slice(0,300).map(v=>`<label style="display:flex;gap:8px;align-items:flex-start;padding:4px 2px;font-weight:400"><input type="checkbox" data-vc="${esc(v.c)}" style="width:auto;margin-top:3px"${VS.has(v.c)?' checked':''}><span>${esc(v.n)} <span class="muted small">${esc(v.g)} / ${esc(v.t)}</span></span></label>`).join('')||'<div class="muted small">No villages match</div>';$('#u_vc').textContent=VS.size?'('+VS.size+' selected)':'';$('#u_vl').querySelectorAll('[data-vc]').forEach(b=>b.onchange=()=>{b.checked?VS.add(b.dataset.vc):VS.delete(b.dataset.vc);$('#u_vc').textContent=VS.size?'('+VS.size+' selected)':''})};
+    $('#u_vf').oninput=vdraw;vdraw();
     $('#uc').onclick=()=>m.innerHTML='';
-    $('#uf').onsubmit=async e=>{e.preventDefault();try{const r=await api('saveUser',{username:$('#u_id').value,name:$('#u_nm').value,password:$('#u_pw').value,role:$('#u_rl').value,active:$('#u_ac').value==='1',taluks:[...$('#u_tl').selectedOptions].map(o=>o.value)});m.innerHTML='';draw(r);toast('User saved')}catch(x){$('#ue').textContent=x.message}}};
+    $('#uf').onsubmit=async e=>{e.preventDefault();try{const r=await api('saveUser',{username:$('#u_id').value,name:$('#u_nm').value,password:$('#u_pw').value,role:$('#u_rl').value,active:$('#u_ac').value==='1',taluks:[...$('#u_tl').selectedOptions].map(o=>o.value),villages:[...VS]});m.innerHTML='';draw(r);toast('User saved')}catch(x){$('#ue').textContent=x.message}}};
   draw(list);
 }
 /* ================= PLOT DIARY ================= */
@@ -878,7 +894,7 @@ function diaryView(b){
 /* ================= change password ================= */
 function password(){
   $('#view').innerHTML=`<div class="card" style="max-width:420px"><h2>Change password</h2><form id="pf" style="margin-top:12px"><label>Current password</label><input type="password" id="p0" required><div style="height:10px"></div><label>New password</label><input type="password" id="p1" required minlength="6"><div class="err" id="pe"></div><button class="btn">Update</button></form></div>`;
-  if(BIO_OK){const on=bioList().some(x=>x.u===S.user.username);const c=document.createElement('div');c.className='card';c.style.cssText='max-width:420px;margin-top:14px';c.innerHTML=`<h2>Fingerprint sign-in</h2><p class="small muted" style="margin:6px 0 12px">${on?'Fingerprint sign-in is ON for this phone.':'Use your fingerprint instead of typing the password on this phone.'}</p><button class="btn ${on?'sec':''}" id="bio_b">${on?'Turn off':'Turn on fingerprint sign-in'}</button><div class="err" id="bio_e"></div>`;$('#view').appendChild(c);$('#bio_b').onclick=async()=>{try{if(on){await bioOff();toast('Fingerprint sign-in is off')}else{await bioEnroll();try{localStorage.removeItem('fcf_bio_no_'+S.user.username)}catch(x){}toast('Fingerprint sign-in is on')}password()}catch(x){$('#bio_e').textContent=(x&&x.message)||String(x)}}}
+  if(BIO_OK){const on=bioList().some(x=>x.u===S.user.username);const c=document.createElement('div');c.className='card';c.style.cssText='max-width:420px;margin-top:14px';c.innerHTML=`<h2>Fingerprint sign-in</h2><p class="small muted" style="margin:6px 0 12px">${on?(S.user.role==='admin'?'Fingerprint sign-in is ON for this phone.':'Fingerprint sign-in is ON for this phone. Only the admin can move it to another phone.'):'Use your fingerprint instead of typing the password on this phone.'}</p>${on&&S.user.role!=='admin'?'':`<button class="btn ${on?'sec':''}" id="bio_b">${on?'Turn off':'Turn on fingerprint sign-in'}</button>`}<div class="err" id="bio_e"></div>`;$('#view').appendChild(c);const bb=$('#bio_b');if(bb)bb.onclick=async()=>{try{if(on){await bioOff();toast('Fingerprint sign-in is off')}else{await bioEnroll();try{localStorage.removeItem('fcf_bio_no_'+S.user.username)}catch(x){}toast('Fingerprint sign-in is on')}password()}catch(x){$('#bio_e').textContent=(x&&x.message)||String(x)}}}
   $('#pf').onsubmit=async e=>{e.preventDefault();try{await api('changePassword',$('#p0').value,$('#p1').value);toast('Password updated');$('#pf').reset()}catch(x){$('#pe').textContent=x.message}};
 }
 window.__alive=true;
