@@ -358,7 +358,16 @@ function loadLeaflet(){
 function baseMap(el){
   const m=L.map(el),st=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}),
     sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'});
-  st.addTo(m);L.control.layers({Street:st,Satellite:sat}).addTo(m);return m;
+  st.addTo(m);const ctl=L.control.layers({Street:st,Satellite:sat}).addTo(m);
+  if(window.FCF_GMAPS_KEY&&String(window.FCF_GMAPS_KEY).indexOf('PASTE')<0)loadGoogle().then(()=>{if(!m._container||!m._container.isConnected)return;
+    ctl.addBaseLayer(L.gridLayer.googleMutant({type:'roadmap',maxZoom:21}),'Google Map');ctl.addBaseLayer(L.gridLayer.googleMutant({type:'hybrid',maxZoom:21}),'Google Satellite')}).catch(()=>{});
+  return m;
+}
+let GL=null;
+function loadGoogle(){
+  if(GL)return GL;
+  GL=loadLeaflet().then(()=>new Promise((ok,no)=>{const s=document.createElement('script');window.__gmReady=()=>ok();s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(window.FCF_GMAPS_KEY)+'&callback=__gmReady&v=weekly';s.async=true;s.onerror=()=>no(new Error('Google Maps could not load'));document.head.appendChild(s)})).then(()=>new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/leaflet.gridlayer.googlemutant@0.14.1/dist/Leaflet.GoogleMutant.js';s.onload=ok;s.onerror=()=>no(new Error('Google layer plugin could not load'));document.head.appendChild(s)})).catch(e=>{GL=null;throw e});
+  return GL;
 }
 function gpsUi(msg){
   const g=$('#gps'),b=$('#gpsAcc'),h=$('#gpsHint'),ip=$('#inPlot');if(!g||!b)return;
